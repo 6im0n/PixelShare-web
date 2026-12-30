@@ -61,6 +61,8 @@ function fileTypeFromName(name: string): string {
 
 export function useLibraryPhotos(libraryId: string) {
   const api = useApi()
+  const { t } = useI18n()
+  const apiError = useApiError()
   const photos = ref<LibraryPhoto[]>([])
   const rawPhotos = ref<ApiPhoto[]>([])
   const historyCache = ref<Record<string, RatingEntry[]>>({})
@@ -111,7 +113,7 @@ export function useLibraryPhotos(libraryId: string) {
         }
       })
     } catch (e: any) {
-      error.value = e?.data?.message ?? e?.message ?? 'Failed to load photos'
+      error.value = apiError(e, 'photos.loadFailed')
     } finally {
       loading.value = false
     }
@@ -147,7 +149,7 @@ export function useLibraryPhotos(libraryId: string) {
       return null
     } catch (e: any) {
       photos.value = photos.value.map(p => p.id === photoId ? { ...p, myStars: prev } : p)
-      return e?.data?.message ?? 'Could not save your rating.'
+      return apiError(e, 'photos.ratingFailed')
     }
   }
 

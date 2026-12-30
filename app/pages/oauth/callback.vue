@@ -1,6 +1,8 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'auth', auth: false })
 
+const { t } = useI18n()
+
 const { getSession } = useAuth()
 const tokenCookie = useCookie('auth.token', {
   path: '/',
@@ -20,7 +22,7 @@ onMounted(async () => {
   const accessToken = params.get('accessToken')
   const rt = params.get('refreshToken')
   if (!accessToken || !rt) {
-    error.value = 'Missing OAuth tokens in callback.'
+    error.value = t('auth.oauthMissing')
     return
   }
   tokenCookie.value = accessToken
@@ -33,8 +35,8 @@ onMounted(async () => {
 <template>
   <UiCard>
     <div class="card-header">
-      <h1 class="card-title">Signing you in…</h1>
-      <p class="card-subtitle">Please wait while we complete the Google sign-in.</p>
+      <h1 class="card-title">{{ $t('auth.signingYouIn') }}</h1>
+      <p class="card-subtitle">{{ $t('auth.googleWait') }}</p>
     </div>
     <UiAlert v-if="error" variant="error">{{ error }}</UiAlert>
   </UiCard>

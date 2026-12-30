@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { UploadItem } from '~/composables/useUploadQueue'
 
+const { t } = useI18n()
+
 const props = defineProps<{
   libraryId: string
   concurrency?: number
@@ -98,11 +100,11 @@ function itemPercent(it: UploadItem): number {
 
 function statusLabel(s: UploadItem['status']): string {
   switch (s) {
-    case 'pending':   return 'Queued'
-    case 'uploading': return 'Uploading'
-    case 'done':      return 'Done'
-    case 'error':     return 'Failed'
-    case 'canceled':  return 'Canceled'
+    case 'pending':   return t('upload.queued')
+    case 'uploading': return t('upload.uploading')
+    case 'done':      return t('upload.done')
+    case 'error':     return t('upload.failed')
+    case 'canceled':  return t('upload.canceled')
   }
 }
 
@@ -130,8 +132,8 @@ defineExpose({ pickFiles, addFiles })
     >
       <span class="material-symbols-outlined dz-icon" aria-hidden="true">cloud_upload</span>
       <div class="dz-text">
-        <p class="dz-title">Drop photos here</p>
-        <p class="dz-sub">or pick from your computer · up to 50 MiB each</p>
+        <p class="dz-title">{{ $t('upload.drop') }}</p>
+        <p class="dz-sub">{{ $t('upload.dropSub') }}</p>
       </div>
       <UiButton
         variant="primary"
@@ -140,7 +142,7 @@ defineExpose({ pickFiles, addFiles })
         :disabled="isActive"
         @click="pickFiles"
       >
-        Choose files
+        {{ $t('upload.choose') }}
       </UiButton>
     </div>
 
@@ -148,14 +150,14 @@ defineExpose({ pickFiles, addFiles })
       <div class="queue-head">
         <div class="queue-summary">
           <span class="queue-counts">
-            {{ doneCount }} / {{ items.length }} done
-            <span v-if="errorCount > 0" class="queue-errors">· {{ errorCount }} failed</span>
-            <span v-if="uploadingCount > 0" class="queue-active">· {{ uploadingCount }} uploading</span>
-            <span v-if="pendingCount > 0" class="queue-pending">· {{ pendingCount }} queued</span>
+            {{ $t('upload.nDone', { done: doneCount, total: items.length }) }}
+            <span v-if="errorCount > 0" class="queue-errors">· {{ $t('upload.nFailed', { n: errorCount }) }}</span>
+            <span v-if="uploadingCount > 0" class="queue-active">· {{ $t('upload.nUploading', { n: uploadingCount }) }}</span>
+            <span v-if="pendingCount > 0" class="queue-pending">· {{ $t('upload.nQueued', { n: pendingCount }) }}</span>
           </span>
           <span class="queue-meta">
             {{ humanSize(sentBytes) }} / {{ humanSize(totalBytes) }}
-            <span v-if="isActive">· {{ humanSpeed(bytesPerSecond) }} · ETA {{ humanEta(etaSeconds) }}</span>
+            <span v-if="isActive">· {{ humanSpeed(bytesPerSecond) }} · {{ $t('upload.eta', { time: humanEta(etaSeconds) }) }}</span>
           </span>
         </div>
         <div class="queue-actions">
@@ -166,7 +168,7 @@ defineExpose({ pickFiles, addFiles })
             icon="refresh"
             @click="retryAll"
           >
-            Retry failed
+            {{ $t('upload.retryFailed') }}
           </UiButton>
           <UiButton
             v-if="isActive"
@@ -175,7 +177,7 @@ defineExpose({ pickFiles, addFiles })
             icon="cancel"
             @click="cancelAll"
           >
-            Cancel all
+            {{ $t('upload.cancelAll') }}
           </UiButton>
           <UiButton
             v-if="!isActive && items.length > 0"
@@ -184,7 +186,7 @@ defineExpose({ pickFiles, addFiles })
             icon="clear_all"
             @click="clearFinished"
           >
-            Clear
+            {{ $t('common.clear') }}
           </UiButton>
         </div>
       </div>
@@ -237,8 +239,8 @@ defineExpose({ pickFiles, addFiles })
               v-if="it.status === 'error' || it.status === 'canceled'"
               type="button"
               class="file-btn"
-              aria-label="Retry"
-              title="Retry"
+              :aria-label="$t('common.retry')"
+              :title="$t('common.retry')"
               @click="retry(it.id)"
             >
               <span class="material-symbols-outlined" style="font-size:16px">refresh</span>
@@ -247,8 +249,8 @@ defineExpose({ pickFiles, addFiles })
               v-if="it.status !== 'uploading'"
               type="button"
               class="file-btn"
-              aria-label="Remove"
-              title="Remove"
+              :aria-label="$t('common.remove')"
+              :title="$t('common.remove')"
               @click="removeItem(it.id)"
             >
               <span class="material-symbols-outlined" style="font-size:16px">close</span>

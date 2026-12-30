@@ -47,7 +47,7 @@ function toggleReady() {
       @click="toggleReady"
     >
       <span class="ready-track"><span class="ready-thumb" /></span>
-      <span class="ready-label">{{ readyToShare ? 'Ready to share' : 'Not yet' }}</span>
+      <span class="ready-label">{{ readyToShare ? $t('collection.ready') : $t('collection.notYet') }}</span>
     </button>
 
     <!-- Remove -->
@@ -57,7 +57,7 @@ function toggleReady() {
       size="sm"
       icon="close"
       icon-only
-      aria-label="Remove member"
+      :aria-label="$t('collection.removeMember')"
       @click="emit('remove')"
     />
   </div>

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'auth', auth: false })
 
+const apiError = useApiError()
+
 const api = useApi()
 const { signIn } = useAuth()
 
@@ -35,7 +37,7 @@ async function submit() {
     // Full reload — clears module-level onboardingRequired flag in middleware
     window.location.href = '/'
   } catch (err: any) {
-    error.value = err?.data?.message ?? 'Setup failed.'
+    error.value = apiError(err, 'setup.failed')
     loading.value = false
   }
 }
@@ -46,22 +48,22 @@ async function submit() {
     <!-- Already done -->
     <template v-if="status === 'done'">
       <div class="card-header">
-        <h1 class="card-title">Setup complete</h1>
-        <p class="card-subtitle">An admin account already exists. Please sign in.</p>
+        <h1 class="card-title">{{ $t('setup.done') }}</h1>
+        <p class="card-subtitle">{{ $t('setup.exists') }}</p>
       </div>
-      <NuxtLink to="/login" class="login-link">Go to sign in →</NuxtLink>
+      <NuxtLink to="/login" class="login-link">{{ $t('setup.goSignIn') }}</NuxtLink>
     </template>
 
     <!-- Loading -->
     <template v-else-if="status === 'checking'">
-      <p class="card-subtitle">Checking…</p>
+      <p class="card-subtitle">{{ $t('setup.checking') }}</p>
     </template>
 
     <!-- Setup form -->
     <template v-else>
       <div class="card-header">
-        <h1 class="card-title">Initial Setup</h1>
-        <p class="card-subtitle">Create the first administrator account. Use the setup key printed in the server console.</p>
+        <h1 class="card-title">{{ $t('setup.title') }}</h1>
+        <p class="card-subtitle">{{ $t('setup.sub') }}</p>
       </div>
 
       <UiAlert v-if="error" variant="error">{{ error }}</UiAlert>
@@ -70,24 +72,24 @@ async function submit() {
         <UiInput
           id="setup-key"
           v-model="key"
-          label="Setup key"
+          :label="$t('setup.key')"
           icon="key"
-          placeholder="6-character key from server console"
+          :placeholder="$t('setup.keyHint')"
           required
         />
         <UiInput
           id="setup-name"
           v-model="name"
-          label="Your name"
+          :label="$t('setup.yourName')"
           icon="person"
-          placeholder="Your full name"
+          :placeholder="$t('common.fullNamePlaceholder')"
           autocomplete="name"
           required
         />
         <UiInput
           id="setup-email"
           v-model="email"
-          label="Email"
+          :label="$t('common.email')"
           type="email"
           icon="mail"
           placeholder="admin@example.com"
@@ -97,16 +99,16 @@ async function submit() {
         <UiInput
           id="setup-password"
           v-model="password"
-          label="Password"
+          :label="$t('common.password')"
           type="password"
           icon="lock"
-          placeholder="At least 8 characters"
+          :placeholder="$t('common.min8')"
           autocomplete="new-password"
           minlength="8"
           required
         />
         <UiButton variant="primary" type="submit" :loading="loading" class="w-full justify-center">
-          {{ loading ? 'Creating account…' : 'Create admin account' }}
+          {{ loading ? $t('setup.creating') : $t('setup.create') }}
         </UiButton>
       </form>
     </template>

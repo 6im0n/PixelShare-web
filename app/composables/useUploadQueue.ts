@@ -27,6 +27,8 @@ const SAMPLE_INTERVAL_MS = 250
 export function useUploadQueue(opts: UploadQueueOptions) {
   const config = useRuntimeConfig()
   const { token } = useAuth()
+  const { t: translate } = useI18n()
+  const translateApiMessage = useApiMessage()
   const base = config.public.apiBase
 
   const concurrency = opts.concurrency ?? DEFAULT_CONCURRENCY
@@ -113,7 +115,7 @@ export function useUploadQueue(opts: UploadQueueOptions) {
     return new Promise((resolve) => {
       if (item.size > maxFileSize) {
         item.status = 'error'
-        item.error = `file too large (>${maxFileSizeMb} MiB)`
+        item.error = translate('upload.tooLarge', { n: maxFileSizeMb })
         resolve()
         return
       }
@@ -139,16 +141,16 @@ export function useUploadQueue(opts: UploadQueueOptions) {
           item.status = 'done'
         } else if (xhr.status === 401) {
           item.status = 'error'
-          item.error = 'unauthorized'
+          item.error = translate('upload.unauthorized')
           opts.onAuthError?.()
         } else if (xhr.status === 413) {
           item.status = 'error'
-          item.error = `file too large (>${maxFileSizeMb} MiB)`
+          item.error = translate('upload.tooLarge', { n: maxFileSizeMb })
         } else {
-          let msg = `upload failed (${xhr.status})`
+          let msg = translate('upload.errorStatus', { status: xhr.status })
           try {
             const parsed = JSON.parse(xhr.responseText) as { message?: string }
-            if (parsed?.message) msg = parsed.message
+            if (parsed?.message) msg = translateApiMessage(parsed.message) ?? msg
           } catch { /* keep default */ }
           item.status = 'error'
           item.error = msg
@@ -159,7 +161,7 @@ export function useUploadQueue(opts: UploadQueueOptions) {
         xhrs.delete(item.id)
         if (item.status !== 'canceled') {
           item.status = 'error'
-          item.error = 'network error'
+          item.error = translate('upload.network')
         }
         resolve()
       }

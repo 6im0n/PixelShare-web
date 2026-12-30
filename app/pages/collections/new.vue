@@ -3,6 +3,9 @@ import AddMemberControls, { type PickedMember, type InvitedMember } from '~/comp
 
 definePageMeta({ layout: 'library' })
 
+const { t } = useI18n()
+const apiError = useApiError()
+
 const { isPhotographer } = useRole()
 const { data, status } = useAuth()
 
@@ -57,7 +60,7 @@ function onPick(payload: PickedMember) {
     email:        payload.email,
     avatarUrl:    payload.avatarUrl,
     hint:         payload.invitationId && !payload.userId
-      ? 'Pending invitation — will be re-attached to this collection'
+      ? t('collection.pendingHint')
       : undefined,
     readyToShare: false,
   }]
@@ -70,7 +73,7 @@ function onInvite(payload: InvitedMember) {
     invitationId: payload.invitationId,
     email:        payload.email,
     name:         payload.name,
-    hint:         'Will be invited by email when collection is created',
+    hint:         t('collection.inviteHint'),
     readyToShare: false,
   }]
   showAddPanel.value = false
@@ -88,13 +91,13 @@ async function handleSubmit() {
 
   const trimmed = name.value.trim()
   if (trimmed.length < 2) {
-    nameError.value = 'Please give your collection a name (min 2 characters).'
+    nameError.value = t('collection.nameRequired')
     return
   }
 
   const limit = parseSelectionLimit(selectionLimit.value)
   if (limit === undefined) {
-    limitError.value = SELECTION_LIMIT_ERROR
+    limitError.value = t('limit.invalid')
     return
   }
 
@@ -114,11 +117,11 @@ async function handleSubmit() {
     })
     if (failedMembers.length) {
       const names = failedMembers.map(f => f.name).join(', ')
-      formError.value = `Collection created, but could not add: ${names}. You can retry from the library page.`
+      formError.value = t('collection.partial', { names })
     }
     await navigateTo(`/libraries/${id}`)
   } catch (err: unknown) {
-    formError.value = err instanceof Error ? err.message : 'Could not create the collection.'
+    formError.value = apiError(err, 'collection.createFailed')
   } finally {
     submitting.value = false
   }
@@ -128,9 +131,9 @@ async function handleSubmit() {
 <template>
   <div class="page">
     <header class="page-header">
-      <h1 class="page-title">New collection</h1>
+      <h1 class="page-title">{{ $t('collection.title') }}</h1>
       <p class="page-desc">
-        Create a folder for a shoot and decide who can see it. You can always invite more models later.
+        {{ $t('collection.desc') }}
       </p>
     </header>
 
@@ -141,27 +144,27 @@ async function handleSubmit() {
 
       <!-- Section: details -->
       <section class="section">
-        <h2 class="section-title">Details</h2>
+        <h2 class="section-title">{{ $t('collection.details') }}</h2>
 
         <UiInput
           id="collection-name"
           v-model="name"
-          label="Collection name"
+          :label="$t('collection.name')"
           icon="collections_bookmark"
-          placeholder="Spring editorial — Mira"
+          :placeholder="$t('collection.nameExample')"
           :error="nameError"
           maxlength="80"
           required
         />
 
         <div class="field">
-          <label for="collection-desc" class="field-label">Description (optional)</label>
+          <label for="collection-desc" class="field-label">{{ $t('collection.descLabel') }}</label>
           <textarea
             id="collection-desc"
             v-model="description"
             rows="3"
             class="textarea"
-            placeholder="Set the scene — location, brief, expectations…"
+            :placeholder="$t('collection.descPlaceholder')"
             maxlength="500"
           />
         </div>
@@ -169,15 +172,15 @@ async function handleSubmit() {
         <UiInput
           id="collection-limit"
           v-model="selectionLimit"
-          label="Selection limit (optional)"
+          :label="$t('limit.label')"
           type="number"
           icon="filter_9_plus"
-          placeholder="No limit"
+          :placeholder="$t('limit.none')"
           min="1"
           max="5000"
           :error="limitError"
         />
-        <p class="section-hint">Maximum number of photos each model can star.</p>
+        <p class="section-hint">{{ $t('limit.hint') }}</p>
       </section>
 
       <UiDivider />
@@ -186,9 +189,11 @@ async function handleSubmit() {
       <section class="section">
         <div class="section-head">
           <div>
-            <h2 class="section-title">Members</h2>
+            <h2 class="section-title">{{ $t('collection.members') }}</h2>
             <p class="section-hint">
-              Add the model now or skip — they only see the collection once you toggle <strong>Ready to share</strong>.
+              <i18n-t keypath="collection.membersHint" scope="global">
+                <template #ready><strong>{{ $t('collection.ready') }}</strong></template>
+              </i18n-t>
             </p>
           </div>
           <UiButton
@@ -198,7 +203,7 @@ async function handleSubmit() {
             icon="person_add"
             @click="showAddPanel = true"
           >
-            Add a model
+            {{ $t('collection.addModel') }}
           </UiButton>
         </div>
 
@@ -238,7 +243,7 @@ async function handleSubmit() {
           :disabled="submitting"
           @click="navigateTo('/')"
         >
-          Cancel
+          {{ $t('common.cancel') }}
         </UiButton>
         <UiButton
           variant="primary"
@@ -248,7 +253,7 @@ async function handleSubmit() {
           :loading="submitting"
           :disabled="!name.trim() || submitting"
         >
-          {{ submitting ? 'Creating…' : 'Create collection' }}
+          {{ submitting ? $t('collection.creating') : $t('collection.create') }}
         </UiButton>
       </div>
     </form>

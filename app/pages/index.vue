@@ -1,6 +1,10 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'library' })
 
+const { t } = useI18n()
+const apiError = useApiError()
+const formatDate = useFormatDate()
+
 const { list, remove } = useLibraries()
 const { isPhotographer } = useRole()
 const { data: authData } = useAuth()
@@ -16,7 +20,7 @@ async function refresh() {
   try {
     libraries.value = await list()
   } catch (e: any) {
-    error.value = e?.data?.message ?? 'Failed to load libraries'
+    error.value = apiError(e, 'libraries.loadFailed')
   } finally {
     loading.value = false
   }
@@ -30,13 +34,13 @@ function canDelete(lib: { photographerId: string }) {
 async function handleDelete(libId: string, libName: string, e: Event) {
   e.preventDefault()
   e.stopPropagation()
-  if (!confirm(`Delete library "${libName}"? Photos + thumbnails will be permanently removed.`)) return
+  if (!confirm(t('libraries.confirmDelete', { name: libName }))) return
   deletingId.value = libId
   try {
     await remove(libId)
     libraries.value = libraries.value.filter(l => l.id !== libId)
   } catch (err: any) {
-    error.value = err?.data?.message ?? 'Delete failed'
+    error.value = apiError(err, 'common.deleteFailed')
   } finally {
     deletingId.value = null
   }
@@ -48,16 +52,16 @@ if (import.meta.client) void refresh()
 <template>
   <header class="page-header">
     <div>
-      <h1 class="page-title">Your libraries</h1>
-      <p class="page-desc">All shooting sessions you can access.</p>
+      <h1 class="page-title">{{ $t('libraries.yours') }}</h1>
+      <p class="page-desc">{{ $t('libraries.yoursSub') }}</p>
     </div>
   </header>
 
-  <div v-if="loading" class="empty-state">Loading…</div>
+  <div v-if="loading" class="empty-state">{{ $t('common.loading') }}</div>
   <UiAlert v-else-if="error" variant="error">{{ error }}</UiAlert>
   <div v-else-if="!libraries.length" class="empty-state">
-    <p class="empty-title">No libraries yet.</p>
-    <NuxtLink v-if="isPhotographer" to="/collections/new" class="empty-link">Create your first collection</NuxtLink>
+    <p class="empty-title">{{ $t('libraries.empty') }}</p>
+    <NuxtLink v-if="isPhotographer" to="/collections/new" class="empty-link">{{ $t('libraries.createFirst') }}</NuxtLink>
   </div>
   <div v-else class="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
     <NuxtLink
@@ -73,14 +77,14 @@ if (import.meta.client) void refresh()
           type="button"
           class="lib-del-btn"
           :disabled="deletingId === lib.id"
-          :aria-label="`Delete ${lib.name}`"
+          :aria-label="$t('libraries.deleteNamed', { name: lib.name })"
           @click="handleDelete(lib.id, lib.name, $event)"
         >
           <span class="material-symbols-outlined" style="font-size:16px">delete</span>
         </button>
       </div>
       <p class="lib-meta">
-        {{ lib.shootDate ? new Date(lib.shootDate).toLocaleDateString() : '—' }}
+        {{ lib.shootDate ? formatDate(lib.shootDate) : '—' }}
       </p>
     </NuxtLink>
   </div>

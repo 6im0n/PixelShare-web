@@ -176,3 +176,12 @@ services:
 - Composables are the primary abstraction — avoid prop-drilling; use `useState` for shared UI state
 - Mobile responsiveness is a hard requirement — validate every new component on small screens
 - Do not add comments explaining *what* code does; only add one when the *why* is non-obvious
+---
+
+## Translations (i18n)
+
+- `@nuxtjs/i18n`, no URL prefix. First visit follows the browser language, fallback English. Manual choice kept in the `pixelshare_lang` cookie (`UiLocaleSwitch`, on auth pages + Account)
+- Texts live in `i18n/locales/en.json` + `fr.json`. Never hardcode UI text: add the key to both files
+- French plurals need 3 forms: `0 | 1 | many` (0 is singular in French)
+- Backend errors stay in English. `useApiError()` translates them through `api.*` keys: message in snake_case, numbers replaced by `n`. New backend message = new `api.*` key in both files
+- Dates: `useFormatDate()`
