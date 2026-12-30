@@ -9,6 +9,7 @@ export interface NewCollectionMember {
 export interface CreateCollectionInput {
   name: string
   description?: string
+  selectionLimit?: number
   members?: NewCollectionMember[]
 }
 
@@ -31,7 +32,7 @@ export function useCollections() {
     if (name.length < 2) throw new Error('Collection name must be at least 2 characters.')
     if (name.length > 80) throw new Error('Collection name is too long (max 80 characters).')
 
-    const lib = await create(name)
+    const lib = await create(name, { selectionLimit: input.selectionLimit })
 
     const failedMembers: FailedMember[] = []
     if (input.members?.length) {

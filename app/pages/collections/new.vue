@@ -16,6 +16,8 @@ const { createCollection } = useCollections()
 // ─── Form state ────────────────────────────────────────────────────────────
 const name        = ref('')
 const description = ref('')
+const selectionLimit = ref('')
+const limitError  = ref('')
 const submitting  = ref(false)
 const formError   = ref('')
 const nameError   = ref('')
@@ -82,10 +84,17 @@ function removeMember(key: string) {
 async function handleSubmit() {
   formError.value = ''
   nameError.value = ''
+  limitError.value = ''
 
   const trimmed = name.value.trim()
   if (trimmed.length < 2) {
     nameError.value = 'Please give your collection a name (min 2 characters).'
+    return
+  }
+
+  const limit = parseSelectionLimit(selectionLimit.value)
+  if (limit === undefined) {
+    limitError.value = SELECTION_LIMIT_ERROR
     return
   }
 
@@ -94,6 +103,7 @@ async function handleSubmit() {
     const { id, failedMembers } = await createCollection({
       name:        trimmed,
       description: description.value.trim() || undefined,
+      selectionLimit: limit ?? undefined,
       members: members.value.map(m => ({
         userId:       m.userId,
         invitationId: m.invitationId,
@@ -155,6 +165,19 @@ async function handleSubmit() {
             maxlength="500"
           />
         </div>
+
+        <UiInput
+          id="collection-limit"
+          v-model="selectionLimit"
+          label="Selection limit (optional)"
+          type="number"
+          icon="filter_9_plus"
+          placeholder="No limit"
+          min="1"
+          max="5000"
+          :error="limitError"
+        />
+        <p class="section-hint">Maximum number of photos each model can star.</p>
       </section>
 
       <UiDivider />

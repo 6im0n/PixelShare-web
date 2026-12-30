@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ApiClient } from '~/composables/useModels'
-import type { Invitation } from '~/composables/useInvitations'
+import type { Invitation, InvitationRole } from '~/composables/useInvitations'
 
 definePageMeta({ layout: 'default' })
 
@@ -98,6 +98,7 @@ const pendingInvitations = computed(() =>
 const showInvite = ref(false)
 const inviteEmail = ref('')
 const inviteName  = ref('')
+const inviteRole  = ref<InvitationRole>('photographer')
 const inviting    = ref(false)
 const inviteFeedback = ref<{ kind: 'success' | 'error'; text: string } | null>(null)
 
@@ -109,8 +110,9 @@ async function sendInvite() {
     const inv = await invitationsApi.create({
       email: inviteEmail.value,
       name: inviteName.value,
+      role: inviteRole.value,
     })
-    invitations.value = [inv, ...invitations.value]
+    if (inv.status !== 'granted') invitations.value = [inv, ...invitations.value]
     inviteFeedback.value = { kind: 'success', text: `Invitation sent to ${inv.email}.` }
     inviteEmail.value = ''
     inviteName.value  = ''
@@ -167,7 +169,7 @@ function initials(name: string, email: string) {
         <p class="page-sub">{{ users.length }} account{{ users.length !== 1 ? 's' : '' }} total</p>
       </div>
       <UiButton variant="primary" icon="mail" @click="showInvite = true">
-        Invite model
+        Invite user
       </UiButton>
     </header>
 
@@ -181,7 +183,7 @@ function initials(name: string, email: string) {
       <section class="section">
         <h2 class="section-title">
           <span class="material-symbols-outlined" style="font-size:18px">person</span>
-          Models ({{ clients.length }})
+          My models ({{ clients.length }})
         </h2>
 
         <div v-if="clients.length === 0" class="hint">No models yet.</div>
@@ -231,6 +233,7 @@ function initials(name: string, email: string) {
               <span class="meta-chip" :class="inv.status === 'expired' ? 'meta-chip--warn' : 'meta-chip--pending'">
                 {{ inv.status === 'expired' ? 'Expired' : 'Pending' }}
               </span>
+              <span class="meta-chip meta-chip--role">{{ inv.role === 'client' ? 'model' : inv.role }}</span>
               <span class="invitation-code">{{ inv.code }}</span>
               <span class="meta-date">Expires {{ fmt(inv.expiresAt) }}</span>
             </div>
@@ -354,7 +357,7 @@ function initials(name: string, email: string) {
     <Transition name="drawer">
       <div v-if="showInvite" class="drawer-backdrop" @click.self="showInvite = false">
         <aside class="drawer drawer--sm">
-          <h2 class="drawer-name">Invite a model</h2>
+          <h2 class="drawer-name">Invite a {{ inviteRole === 'client' ? 'model' : 'photographer' }}</h2>
           <p class="hint">They'll receive an email with a unique 8-character code to sign up. The code expires in 7 days.</p>
 
           <Transition name="fb">
@@ -364,12 +367,23 @@ function initials(name: string, email: string) {
           </Transition>
 
           <form class="invite-form" @submit.prevent="sendInvite">
+            <div class="role-row" role="group" aria-label="Account type">
+              <UiButton variant="chip" type="button" icon="photo_camera" :active="inviteRole === 'photographer'" @click="inviteRole = 'photographer'">
+                Photographer
+              </UiButton>
+              <UiButton variant="chip" type="button" icon="person" :active="inviteRole === 'client'" @click="inviteRole = 'client'">
+                Model
+              </UiButton>
+            </div>
+            <p v-if="inviteRole === 'photographer'" class="hint">
+              They manage their own libraries and models. You won't see them, and they won't see yours.
+            </p>
             <UiInput
               v-model="inviteEmail"
               label="Email address"
               type="email"
               icon="mail"
-              placeholder="model@example.com"
+              placeholder="name@example.com"
               required
             />
             <UiInput
@@ -379,7 +393,7 @@ function initials(name: string, email: string) {
               placeholder="Casey Rivera"
               required
             />
-            <p class="invite-hint">The model can change their name when registering.</p>
+            <p class="invite-hint">They can change their name when registering.</p>
             <div class="confirm-actions">
               <UiButton variant="ghost" type="button" @click="showInvite = false">Cancel</UiButton>
               <UiButton
@@ -597,6 +611,7 @@ function initials(name: string, email: string) {
 }
 
 .invite-form { @apply flex flex-col gap-4; }
+.role-row { @apply flex gap-2; }
 
 /* Transitions */
 .drawer-enter-active, .drawer-leave-active { transition: opacity 0.2s ease; }

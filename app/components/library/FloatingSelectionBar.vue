@@ -3,6 +3,7 @@ import type { LibraryPhoto } from '~/composables/useLibraryPhotos'
 
 const props = defineProps<{
   starredPhotos: LibraryPhoto[]
+  limit?: number | null
 }>()
 
 const emit = defineEmits<{
@@ -10,6 +11,9 @@ const emit = defineEmits<{
 }>()
 
 const previewPhotos = computed(() => props.starredPhotos.slice(0, 3))
+const countLabel    = computed(() =>
+  props.limit ? `${props.starredPhotos.length} / ${props.limit}` : `${props.starredPhotos.length}`,
+)
 const overflow      = computed(() => Math.max(0, props.starredPhotos.length - 3))
 </script>
 
@@ -35,12 +39,12 @@ const overflow      = computed(() => Math.max(0, props.starredPhotos.length - 3)
           <!-- Desktop label -->
           <div class="bar-label">
             <p class="bar-label-top">My Selection</p>
-            <p class="bar-label-count">{{ starredPhotos.length }} Photos Starred</p>
+            <p class="bar-label-count">{{ countLabel }} Photos Starred</p>
           </div>
 
           <!-- Mobile count badge -->
           <span class="bar-count-mobile">
-            {{ starredPhotos.length }}<span class="material-symbols-outlined filled-icon text-amber-500 ml-0.5" style="font-size:14px">star</span>
+            {{ countLabel }}<span class="material-symbols-outlined filled-icon text-amber-500 ml-0.5" style="font-size:14px">star</span>
           </span>
         </div>
 
