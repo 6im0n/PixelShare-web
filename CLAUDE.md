@@ -185,3 +185,4 @@ services:
 - French plurals need 3 forms: `0 | 1 | many` (0 is singular in French)
 - Backend errors stay in English. `useApiError()` translates them through `api.*` keys: message in snake_case, numbers replaced by `n`. New backend message = new `api.*` key in both files
 - Dates: `useFormatDate()`
+- Emails: `accountLanguage.client.ts` saves the current language on the account; inviters pick the language with `UiLanguagePicker`

@@ -28,7 +28,7 @@
     "pending": "En attente",
     "stars": "Étoiles",
     "language": "Langue",
-    "languageHint": "Choisissez la langue utilisée sur cet appareil."
+    "languageHint": "Choisissez la langue utilisée sur cet appareil et dans les e-mails que vous recevez."
   },
   "roles": {
     "admin": "Administrateur",
@@ -260,7 +260,8 @@
     "added": "{name} a été ajouté(e) à la galerie.",
     "addFailed": "Impossible d'ajouter le membre.",
     "alreadyRegistered": "{email} a déjà un compte et a maintenant accès à la galerie.",
-    "emailSent": "Invitation envoyée à {email}."
+    "emailSent": "Invitation envoyée à {email}.",
+    "emailLanguage": "Langue de l'e-mail"
   },
   "photos": {
     "confirmClear": "Effacer toutes vos étoiles dans cette galerie ? L'historique est conservé.",

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { User } from '~/types'
+import type { Language, User } from '~/types'
 
 type Mode = 'pick' | 'invite' | 'skip'
 
@@ -19,11 +19,12 @@ export interface InvitedMember {
   /** Set if invitation was created immediately (existing library); empty during draft flow. */
   invitationId?: string
   code?: string
+  language?: Language
   /** The model already had an account and was given access straight away. */
   alreadyRegistered?: boolean
 }
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const apiError = useApiError()
 
 const props = defineProps<{
@@ -125,6 +126,7 @@ function pickPending(row: PendingPickRow) {
 // ─── Invite flow ──────────────────────────────────────────────────────────
 const inviteEmail = ref('')
 const inviteName  = ref('')
+const inviteLanguage = ref<Language>(locale.value)
 const inviting    = ref(false)
 const inviteSent  = ref(false)
 
@@ -143,14 +145,14 @@ async function submitInvite() {
     const email = inviteEmail.value.trim()
     const name = inviteName.value.trim()
     if (props.libraryId) {
-      const inv = await createInvitation({ email, name, libraryIds: [props.libraryId] })
+      const inv = await createInvitation({ email, name, language: inviteLanguage.value, libraryIds: [props.libraryId] })
       if (inv.status === 'granted') {
         emit('invite', { email: inv.email, name: inv.name, alreadyRegistered: true })
       } else {
         emit('invite', { email: inv.email, name: inv.name, invitationId: inv.id, code: inv.code })
       }
     } else {
-      emit('invite', { email, name })
+      emit('invite', { email, name, language: inviteLanguage.value })
     }
     inviteSent.value = true
     inviteEmail.value = ''
@@ -270,6 +272,7 @@ function chooseMode(next: Mode) {
         placeholder="Casey Rivera"
         autocomplete="off"
       />
+      <UiLanguagePicker v-model="inviteLanguage" />
       <UiButton
         type="submit"
         variant="primary"

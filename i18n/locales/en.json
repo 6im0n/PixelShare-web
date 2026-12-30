@@ -28,7 +28,7 @@
     "pending": "Pending",
     "stars": "Stars",
     "language": "Language",
-    "languageHint": "Choose the language used on this device."
+    "languageHint": "Choose the language used on this device and in the emails you receive."
   },
   "roles": {
     "admin": "Admin",
@@ -260,7 +260,8 @@
     "added": "{name} added to the collection.",
     "addFailed": "Could not add member.",
     "alreadyRegistered": "{email} already has an account and now has access.",
-    "emailSent": "Invitation email sent to {email}."
+    "emailSent": "Invitation email sent to {email}.",
+    "emailLanguage": "Email language"
   },
   "photos": {
     "confirmClear": "Clear all your stars in this library? History kept.",

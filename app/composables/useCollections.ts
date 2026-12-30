@@ -1,8 +1,12 @@
+import type { Language } from '~/types'
+
 export interface NewCollectionMember {
   userId?: string
   invitationId?: string
   email?: string
   name: string
+  /** Language of the invitation email. */
+  language?: Language
   readyToShare: boolean
 }
 
@@ -45,6 +49,7 @@ export function useCollections() {
           if (m.email) return createInvitation({
             email: m.email,
             name: m.name,
+            language: m.language,
             libraryIds: [lib.id],
           })
           return Promise.resolve()
@@ -76,6 +81,7 @@ export function useCollections() {
       await createInvitation({
         email: member.email,
         name: member.name,
+        language: member.language,
         libraryIds: [libraryId],
       })
     }

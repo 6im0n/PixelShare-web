@@ -5,6 +5,7 @@ const apiError = useApiError()
 
 const api = useApi()
 const { signIn } = useAuth()
+const { locale } = useI18n()
 
 const status = ref<'checking' | 'ready' | 'done'>('checking')
 const key = ref('')
@@ -32,6 +33,7 @@ async function submit() {
       name: name.value,
       email: email.value,
       password: password.value,
+      language: locale.value,
     })
     await signIn({ email: email.value, password: password.value }, { redirect: false })
     // Full reload — clears module-level onboardingRequired flag in middleware

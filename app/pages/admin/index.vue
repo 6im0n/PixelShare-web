@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import type { Language } from '~/types'
 import type { ApiClient } from '~/composables/useModels'
 import type { Invitation, InvitationRole } from '~/composables/useInvitations'
 
 definePageMeta({ layout: 'default' })
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const apiError = useApiError()
 const formatDate = useFormatDate()
 
@@ -103,6 +104,7 @@ const showInvite = ref(false)
 const inviteEmail = ref('')
 const inviteName  = ref('')
 const inviteRole  = ref<InvitationRole>('photographer')
+const inviteLanguage = ref<Language>(locale.value)
 const inviting    = ref(false)
 const inviteFeedback = ref<{ kind: 'success' | 'error'; text: string } | null>(null)
 
@@ -115,6 +117,7 @@ async function sendInvite() {
       email: inviteEmail.value,
       name: inviteName.value,
       role: inviteRole.value,
+      language: inviteLanguage.value,
     })
     if (inv.status !== 'granted') invitations.value = [inv, ...invitations.value]
     inviteFeedback.value = { kind: 'success', text: t('admin.sent', { email: inv.email }) }
@@ -399,6 +402,7 @@ function initials(name: string, email: string) {
               placeholder="Casey Rivera"
               required
             />
+            <UiLanguagePicker v-model="inviteLanguage" />
             <p class="invite-hint">{{ $t('admin.nameHint') }}</p>
             <div class="confirm-actions">
               <UiButton variant="ghost" type="button" @click="showInvite = false">{{ $t('common.cancel') }}</UiButton>
