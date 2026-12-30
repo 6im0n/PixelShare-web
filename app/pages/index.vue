@@ -2,7 +2,7 @@
 definePageMeta({ layout: 'library' })
 
 const { list, remove } = useLibraries()
-const { isPhotographer, isAdmin } = useRole()
+const { isPhotographer } = useRole()
 const { data: authData } = useAuth()
 
 const libraries = ref<Awaited<ReturnType<typeof list>>>([])
@@ -24,7 +24,7 @@ async function refresh() {
 
 function canDelete(lib: { photographerId: string }) {
   if (!isPhotographer.value) return false
-  return isAdmin.value || lib.photographerId === authData.value?.id
+  return lib.photographerId === authData.value?.id
 }
 
 async function handleDelete(libId: string, libName: string, e: Event) {
@@ -57,6 +57,7 @@ if (import.meta.client) void refresh()
   <UiAlert v-else-if="error" variant="error">{{ error }}</UiAlert>
   <div v-else-if="!libraries.length" class="empty-state">
     <p class="empty-title">No libraries yet.</p>
+    <NuxtLink v-if="isPhotographer" to="/collections/new" class="empty-link">Create your first collection</NuxtLink>
   </div>
   <div v-else class="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
     <NuxtLink
@@ -108,4 +109,5 @@ if (import.meta.client) void refresh()
 
 .empty-state { @apply py-12 text-center text-on-surface-variant dark:text-slate-400; }
 .empty-title { @apply text-sm font-semibold; }
+.empty-link { @apply inline-block mt-2 text-sm font-semibold text-primary hover:underline; }
 </style>

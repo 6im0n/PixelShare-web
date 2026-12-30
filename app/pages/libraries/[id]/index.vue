@@ -67,9 +67,19 @@ function navigateLightbox(dir: 1 | -1) {
   markViewed(nextId)
 }
 
-function handleSetStars(id: string, stars: number) {
-  setStars(id, stars)
+async function handleSetStars(id: string, stars: number) {
   markViewed(id) // starring also counts as viewed
+  selectionError.value = await setStars(id, stars)
+}
+
+const selectionError = ref<string | null>(null)
+async function handleSubmitSelection() {
+  selectionError.value = null
+  try {
+    await submitSelection()
+  } catch (e: any) {
+    selectionError.value = e?.data?.message ?? 'Could not submit your selection.'
+  }
 }
 
 const deleteError = ref<string | null>(null)
@@ -138,7 +148,7 @@ function onUploadUnauthorized() {
 }
 
 // ── Library meta ──────────────────────────────────────────────────────────
-const { get: getLibrary, listClients, revokeClient } = useLibraries()
+const { get: getLibrary, update: updateLibrary, listClients, revokeClient } = useLibraries()
 
 type DisplayedMember =
   | { kind: 'registered'; id: string; email: string; name: string }
@@ -194,6 +204,7 @@ async function handleRemoveMember(id: string, name: string) {
     addMemberFeedback.value = { kind: 'error', text: err instanceof Error ? err.message : 'Could not remove member.' }
   }
 }
+const selectionLimit = ref<number | null>(null)
 const library = ref<{ name: string; description: string }>({
   name: 'Loading…',
   description: '',
@@ -202,6 +213,7 @@ if (import.meta.client) {
   loadMembers()
   getLibrary(libraryId)
     .then((lib) => {
+      selectionLimit.value = lib.selectionLimit
       library.value = {
         name: lib.name,
         description: lib.shootDate
@@ -212,6 +224,36 @@ if (import.meta.client) {
     .catch(() => {
       library.value = { name: 'Library', description: 'Not accessible or not found.' }
     })
+}
+
+// ── Selection limit ───────────────────────────────────────────────────────
+const showLimitModal = ref(false)
+const limitInput = ref('')
+const limitError = ref('')
+const savingLimit = ref(false)
+
+function openLimitModal() {
+  limitInput.value = selectionLimit.value?.toString() ?? ''
+  limitError.value = ''
+  showLimitModal.value = true
+}
+
+async function saveLimit() {
+  const limit = parseSelectionLimit(limitInput.value)
+  if (limit === undefined) {
+    limitError.value = SELECTION_LIMIT_ERROR
+    return
+  }
+  savingLimit.value = true
+  try {
+    const lib = await updateLibrary(libraryId, { selectionLimit: limit })
+    selectionLimit.value = lib.selectionLimit
+    showLimitModal.value = false
+  } catch (e: any) {
+    limitError.value = e?.data?.message ?? 'Could not save the limit.'
+  } finally {
+    savingLimit.value = false
+  }
 }
 
 // ── Add-a-model modal (photographer only) ─────────────────────────────────
@@ -239,7 +281,12 @@ async function handlePickMember(payload: PickedMember) {
 
 async function handleInviteMember(payload: InvitedMember) {
   // AddMemberControls already created the invitation server-side because libraryId is passed.
-  addMemberFeedback.value = { kind: 'success', text: `Invitation email sent to ${payload.email}.` }
+  addMemberFeedback.value = {
+    kind: 'success',
+    text: payload.alreadyRegistered
+      ? `${payload.email} already has an account and now has access.`
+      : `Invitation email sent to ${payload.email}.`,
+  }
   showAddMember.value = false
   await loadMembers()
 }
@@ -320,6 +367,9 @@ async function handleInviteMember(payload: InvitedMember) {
     <div>
       <h1 class="page-title">{{ library.name }}</h1>
       <p class="page-desc">{{ library.description }}</p>
+      <p v-if="!isPhotographer && selectionLimit" class="page-desc">
+        You can select up to {{ selectionLimit }} photo{{ selectionLimit !== 1 ? 's' : '' }}.
+      </p>
     </div>
 
     <div class="stats-wrap">
@@ -333,6 +383,17 @@ async function handleInviteMember(payload: InvitedMember) {
         @click="handleClearMyStars"
       >
         Clear my stars
+      </UiButton>
+
+      <UiButton
+        v-if="isPhotographer"
+        variant="ghost"
+        size="sm"
+        icon="filter_9_plus"
+        class="add-model-btn"
+        @click="openLimitModal"
+      >
+        {{ selectionLimit ? `Limit: ${selectionLimit}` : 'Set selection limit' }}
       </UiButton>
 
       <UiButton
@@ -407,6 +468,48 @@ async function handleInviteMember(payload: InvitedMember) {
     </div>
   </Transition>
 
+  <!-- Rating / submit error: fixed so it stays visible while scrolling or in the lightbox -->
+  <Transition name="lightbox">
+    <div v-if="selectionError" class="selection-toast" role="alert">
+      <UiAlert variant="error">{{ selectionError }}</UiAlert>
+      <button class="toast-close" aria-label="Dismiss" @click="selectionError = null">
+        <span class="material-symbols-outlined" style="font-size:16px">close</span>
+      </button>
+    </div>
+  </Transition>
+
+  <!-- Selection limit modal -->
+  <Transition name="lightbox">
+    <div
+      v-if="showLimitModal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      @click.self="showLimitModal = false"
+    >
+      <form class="modal-card" @submit.prevent="saveLimit">
+        <div>
+          <h2 class="modal-title">Selection limit</h2>
+          <p class="modal-sub">Maximum number of photos each model can star. Leave empty for no limit.</p>
+        </div>
+        <UiInput
+          id="selection-limit"
+          v-model="limitInput"
+          label="Number of photos"
+          type="number"
+          placeholder="No limit"
+          min="1"
+          max="5000"
+          :error="limitError"
+        />
+        <div class="confirm-actions">
+          <UiButton variant="ghost" size="md" type="button" @click="showLimitModal = false">Cancel</UiButton>
+          <UiButton variant="primary" size="md" type="submit" :loading="savingLimit">Save</UiButton>
+        </div>
+      </form>
+    </div>
+  </Transition>
+
   <!-- Add-a-model modal -->
   <Transition name="lightbox">
     <div
@@ -468,7 +571,8 @@ async function handleInviteMember(payload: InvitedMember) {
   <!-- Floating selection bar -->
   <LibraryFloatingSelectionBar
     :starred-photos="starredPhotos"
-    @submit="submitSelection"
+    :limit="isPhotographer ? null : selectionLimit"
+    @submit="handleSubmitSelection"
   />
 
   <!-- Lightbox -->
@@ -598,6 +702,11 @@ async function handleInviteMember(payload: InvitedMember) {
 /* Toast */
 .member-toast {
   @apply flex items-start gap-2 mb-4 max-w-xl;
+}
+.selection-toast {
+  @apply fixed top-20 left-1/2 -translate-x-1/2 z-[110] flex items-start gap-2;
+  @apply p-2 rounded-2xl shadow-xl bg-white dark:bg-slate-900;
+  @apply max-w-[calc(100vw-2rem)];
 }
 .toast-close {
   @apply p-1 rounded-full text-on-surface-variant/70 hover:bg-black/5 dark:hover:bg-white/10;

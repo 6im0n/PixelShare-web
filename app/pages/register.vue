@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { InvitationRole } from '~/composables/useInvitations'
+
 definePageMeta({ layout: 'auth', auth: false, middleware: ['guest'] })
 
 const route = useRoute()
@@ -24,6 +26,7 @@ const password = ref('')
 const loading = ref(false)
 const error = ref('')
 
+const invitedRole = ref<InvitationRole>('client')
 const lookupState = ref<'idle' | 'loading' | 'ok' | 'error'>('idle')
 const lookupError = ref('')
 
@@ -71,6 +74,7 @@ async function loadInvitation(c: string) {
     const inv = await lookup(c)
     email.value = inv.email
     name.value = inv.name
+    invitedRole.value = inv.role
     lookupState.value = 'ok'
   } catch (e: any) {
     manualCode.value = c
@@ -122,7 +126,7 @@ function handleGoogle() {
       <h1 class="card-title">Create account</h1>
       <p class="card-subtitle">
         <template v-if="lookupState === 'ok'">
-          You were invited to PixelShare — finish setting up your account below.
+          You were invited to PixelShare{{ invitedRole === 'photographer' ? ' as a photographer' : '' }} — finish setting up your account below.
         </template>
         <template v-else>
           Registration is invite-only.

@@ -1,9 +1,12 @@
 export type InvitationStatus = 'pending' | 'consumed' | 'revoked' | 'expired'
 
+export type InvitationRole = 'photographer' | 'client'
+
 export interface Invitation {
   id: string
   email: string
   name: string
+  role: InvitationRole
   code: string
   invitedByUserId: string
   invitedByName?: string
@@ -18,25 +21,35 @@ export interface Invitation {
 export interface InvitationLookup {
   email: string
   name: string
+  role: InvitationRole
+}
+
+/** Returned instead of an invitation when the model already had an account and got direct access. */
+export interface GrantedAccess {
+  status: 'granted'
+  email: string
+  name: string
 }
 
 export interface CreateInvitationInput {
   email: string
   name: string
+  role?: InvitationRole
   libraryIds?: string[]
 }
 
 export function useInvitations() {
   const api = useApi()
 
-  async function create(input: CreateInvitationInput): Promise<Invitation> {
+  async function create(input: CreateInvitationInput): Promise<Invitation | GrantedAccess> {
     const email = input.email.trim().toLowerCase()
     const name = input.name.trim()
     if (!email) throw new Error('Email is required.')
     if (name.length < 2) throw new Error('Name must be at least 2 characters.')
-    return api.post<Invitation>('/invitations', {
+    return api.post<Invitation | GrantedAccess>('/invitations', {
       email,
       name,
+      role: input.role,
       libraryIds: input.libraryIds,
     })
   }

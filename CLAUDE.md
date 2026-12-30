@@ -113,7 +113,7 @@ tailwind.config.js             # Design tokens, custom screens, font families
 
 | Role | What they see / can do |
 |------|------------------------|
-| `admin` | Full access — manage users, libraries, access rights, platform settings |
+| `admin` | Own libraries + models like a photographer, plus staff accounts and photographer invites. Never sees photographers' libraries or models |
 | `photographer` | Upload files, create libraries, invite models, see both star sets, manage ratings |
 | `model` | Browse granted libraries, rate photos (1–5 stars), submit selection, download files |
 

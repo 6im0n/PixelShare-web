@@ -19,6 +19,8 @@ export interface InvitedMember {
   /** Set if invitation was created immediately (existing library); empty during draft flow. */
   invitationId?: string
   code?: string
+  /** The model already had an account and was given access straight away. */
+  alreadyRegistered?: boolean
 }
 
 const props = defineProps<{
@@ -90,7 +92,7 @@ async function loadKnownModels() {
     ])
     knownModels.value = models
     pendingInvites.value = invites
-      .filter(i => i.status === 'pending')
+      .filter(i => i.status === 'pending' && i.role === 'client')
       .map(i => ({ invitationId: i.id, name: i.name, email: i.email }))
   } catch (err: unknown) {
     error.value = err instanceof Error ? err.message : 'Could not load models.'
@@ -139,7 +141,11 @@ async function submitInvite() {
     const name = inviteName.value.trim()
     if (props.libraryId) {
       const inv = await createInvitation({ email, name, libraryIds: [props.libraryId] })
-      emit('invite', { email: inv.email, name: inv.name, invitationId: inv.id, code: inv.code })
+      if (inv.status === 'granted') {
+        emit('invite', { email: inv.email, name: inv.name, alreadyRegistered: true })
+      } else {
+        emit('invite', { email: inv.email, name: inv.name, invitationId: inv.id, code: inv.code })
+      }
     } else {
       emit('invite', { email, name })
     }

@@ -122,9 +122,10 @@ export function useLibraryPhotos(libraryId: string) {
   const totalCount = computed(() => photos.value.length)
   const newCount = computed(() => photos.value.filter((p) => p.isNew).length)
 
-  async function setStars(photoId: string, stars: number) {
+  /** Resolves to an error message when the rating was refused, otherwise null. */
+  async function setStars(photoId: string, stars: number): Promise<string | null> {
     const idx = photos.value.findIndex((p) => p.id === photoId)
-    if (idx === -1) return
+    if (idx === -1) return null
     const current = photos.value[idx]!.myStars
     const next = current === stars ? 0 : stars
     const prev = current
@@ -143,8 +144,10 @@ export function useLibraryPhotos(libraryId: string) {
           at: new Date().toISOString(),
         },
       ]
-    } catch {
-      photos.value[idx] = { ...photos.value[idx]!, myStars: prev }
+      return null
+    } catch (e: any) {
+      photos.value = photos.value.map(p => p.id === photoId ? { ...p, myStars: prev } : p)
+      return e?.data?.message ?? 'Could not save your rating.'
     }
   }
 
