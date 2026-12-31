@@ -24,13 +24,14 @@ export interface CreateCollectionResult {
 }
 
 export function useCollections() {
+  const { t } = useI18n()
   const { create, grantClient } = useLibraries()
   const { create: createInvitation, addLibrary: addInvitationLibrary } = useInvitations()
 
   async function createCollection(input: CreateCollectionInput): Promise<CreateCollectionResult> {
     const name = input.name.trim()
-    if (name.length < 2) throw new Error('Collection name must be at least 2 characters.')
-    if (name.length > 80) throw new Error('Collection name is too long (max 80 characters).')
+    if (name.length < 2) throw new Error(t('collection.nameShort'))
+    if (name.length > 80) throw new Error(t('collection.nameLong'))
 
     const lib = await create(name, { selectionLimit: input.selectionLimit })
 

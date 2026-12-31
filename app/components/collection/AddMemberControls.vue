@@ -23,6 +23,9 @@ export interface InvitedMember {
   alreadyRegistered?: boolean
 }
 
+const { t } = useI18n()
+const apiError = useApiError()
+
 const props = defineProps<{
   /** User ids already added to the collection (hidden from the picker). */
   excludeUserIds?: string[]
@@ -95,7 +98,7 @@ async function loadKnownModels() {
       .filter(i => i.status === 'pending' && i.role === 'client')
       .map(i => ({ invitationId: i.id, name: i.name, email: i.email }))
   } catch (err: unknown) {
-    error.value = err instanceof Error ? err.message : 'Could not load models.'
+    error.value = apiError(err, 'members.loadFailed')
   } finally {
     loadingKnown.value = false
   }
@@ -128,11 +131,11 @@ const inviteSent  = ref(false)
 async function submitInvite() {
   error.value = ''
   if (!inviteEmail.value) {
-    error.value = 'Please enter an email address.'
+    error.value = t('members.needEmail')
     return
   }
   if (inviteName.value.trim().length < 2) {
-    error.value = 'Please enter a name (min 2 characters).'
+    error.value = t('members.needName')
     return
   }
   inviting.value = true
@@ -153,7 +156,7 @@ async function submitInvite() {
     inviteEmail.value = ''
     inviteName.value  = ''
   } catch (err: any) {
-    error.value = err?.data?.message ?? (err instanceof Error ? err.message : 'Could not create invitation.')
+    error.value = apiError(err, 'members.inviteFailed')
   } finally {
     inviting.value = false
   }
@@ -176,7 +179,7 @@ function chooseMode(next: Mode) {
         icon="person_search"
         @click="chooseMode('pick')"
       >
-        Pick existing
+        {{ $t('members.pick') }}
       </UiButton>
       <UiButton
         variant="chip"
@@ -184,7 +187,7 @@ function chooseMode(next: Mode) {
         icon="mail"
         @click="chooseMode('invite')"
       >
-        Invite new
+        {{ $t('members.invite') }}
       </UiButton>
       <UiButton
         variant="chip"
@@ -192,7 +195,7 @@ function chooseMode(next: Mode) {
         icon="block"
         @click="chooseMode('skip')"
       >
-        Skip
+        {{ $t('members.skip') }}
       </UiButton>
     </div>
 
@@ -205,13 +208,13 @@ function chooseMode(next: Mode) {
       <UiInput
         v-model="search"
         icon="search"
-        placeholder="Search models by name or email"
+        :placeholder="$t('members.search')"
       />
 
-      <div v-if="loadingKnown" class="hint">Loading models…</div>
+      <div v-if="loadingKnown" class="hint">{{ $t('members.loading') }}</div>
 
       <div v-else-if="filteredModels.length === 0 && filteredPending.length === 0" class="hint">
-        No matching models. Try inviting a new one.
+        {{ $t('members.noMatch') }}
       </div>
 
       <ul v-else class="model-list">
@@ -237,23 +240,23 @@ function chooseMode(next: Mode) {
               <span class="model-name">{{ row.name }}</span>
               <span class="model-email">{{ row.email }}</span>
             </span>
-            <span class="pending-badge">Pending</span>
+            <span class="pending-badge">{{ $t('common.pending') }}</span>
             <span class="material-symbols-outlined model-add" aria-hidden="true">add</span>
           </button>
         </li>
       </ul>
 
       <p v-if="hiddenCount > 0" class="hint">
-        +{{ hiddenCount }} more — refine your search to narrow results.
+        {{ $t('members.more', { n: hiddenCount }) }}
       </p>
     </div>
 
     <!-- Invite new model -->
     <form v-else-if="mode === 'invite'" class="pane" @submit.prevent="submitInvite">
-      <UiAlert v-if="inviteSent" variant="success">Invitation sent! They'll receive an email with a sign-up link.</UiAlert>
+      <UiAlert v-if="inviteSent" variant="success">{{ $t('members.sent') }}</UiAlert>
       <UiInput
         v-model="inviteEmail"
-        label="Email address"
+        :label="$t('common.emailAddress')"
         type="email"
         icon="mail"
         placeholder="model@example.com"
@@ -262,7 +265,7 @@ function chooseMode(next: Mode) {
       />
       <UiInput
         v-model="inviteName"
-        label="Name (optional)"
+        :label="$t('common.name')"
         icon="person_add"
         placeholder="Casey Rivera"
         autocomplete="off"
@@ -275,14 +278,14 @@ function chooseMode(next: Mode) {
         :loading="inviting"
         :disabled="!inviteEmail"
       >
-        Send invitation email
+        {{ $t('members.sendEmail') }}
       </UiButton>
-      <p class="hint">They'll receive a sign-up link by email.</p>
+      <p class="hint">{{ $t('members.linkHint') }}</p>
     </form>
 
     <!-- Skip -->
     <div v-else class="pane">
-      <p class="hint">No member will be added. You can always add one later from the collection page.</p>
+      <p class="hint">{{ $t('members.skipHint') }}</p>
     </div>
   </div>
 </template>

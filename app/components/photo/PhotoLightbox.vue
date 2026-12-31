@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { LibraryPhoto, RatingEntry } from '~/composables/useLibraryPhotos'
 
+const formatDate = useFormatDate()
+
 const props = defineProps<{
   photo: LibraryPhoto
   history: RatingEntry[]
@@ -80,7 +82,7 @@ function handleContainerClick() {
 
 // ── Helpers ───────────────────────────────────────────────────────────────
 function fmt(iso: string) {
-  return new Date(iso).toLocaleString('en-GB', {
+  return formatDate(iso, {
     day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit',
   })
 }
@@ -107,7 +109,7 @@ const sortedHistory = computed(() => [...props.history].reverse())
           <button
             class="topbar-icon-btn"
             :class="historyOpen ? 'topbar-icon-btn--active' : ''"
-            :aria-label="historyOpen ? 'Hide history panel (H)' : 'Show history panel (H)'"
+            :aria-label="historyOpen ? $t('lightbox.hideHistory') : $t('lightbox.showHistory')"
             @click.stop="historyOpen = !historyOpen"
           >
             <span class="material-symbols-outlined" style="font-size:18px">history</span>
@@ -132,11 +134,11 @@ const sortedHistory = computed(() => [...props.history].reverse())
             @click.stop="greyBg = !greyBg"
           >
             <span class="material-symbols-outlined" style="font-size:15px">crop_square</span>
-            <span class="grey-bg-label">Grey BG</span>
+            <span class="grey-bg-label">{{ $t('lightbox.greyBg') }}</span>
           </button>
 
           <!-- Close -->
-          <button class="topbar-icon-btn" aria-label="Close (Esc)" @click.stop="emit('close')">
+          <button class="topbar-icon-btn" :aria-label="$t('lightbox.close')" @click.stop="emit('close')">
             <span class="material-symbols-outlined" style="font-size:20px">close</span>
           </button>
         </div>
@@ -151,9 +153,9 @@ const sortedHistory = computed(() => [...props.history].reverse())
             <div class="history-header">
               <div class="history-title">
                 <span class="material-symbols-outlined text-white/50" style="font-size:14px">history</span>
-                <span class="history-title-text">Rating History</span>
+                <span class="history-title-text">{{ $t('lightbox.history') }}</span>
               </div>
-              <button class="history-close-btn" aria-label="Hide history (H)" @click.stop="historyOpen = false">
+              <button class="history-close-btn" :aria-label="$t('lightbox.hide')" @click.stop="historyOpen = false">
                 <span class="material-symbols-outlined" style="font-size:15px">chevron_left</span>
               </button>
             </div>
@@ -161,7 +163,7 @@ const sortedHistory = computed(() => [...props.history].reverse())
             <div class="history-scroll">
               <div v-if="sortedHistory.length === 0" class="history-empty">
                 <span class="material-symbols-outlined text-white/20" style="font-size:32px">star_border</span>
-                <p class="history-empty-text">No ratings yet</p>
+                <p class="history-empty-text">{{ $t('lightbox.empty') }}</p>
               </div>
 
               <div v-else class="history-list">
@@ -179,7 +181,7 @@ const sortedHistory = computed(() => [...props.history].reverse())
                       class="history-by"
                       :class="entry.by === 'photographer' ? 'history-by--photographer' : 'history-by--model'"
                     >
-                      {{ entry.by === 'photographer' ? 'Photographer' : 'You' }}
+                      {{ entry.by === 'photographer' ? $t('common.photographer') : $t('lightbox.you') }}
                     </span>
                   </div>
                   <div class="history-time">{{ fmt(entry.at) }}</div>
@@ -203,7 +205,7 @@ const sortedHistory = computed(() => [...props.history].reverse())
                         style="font-size:10px"
                       >star</span>
                     </div>
-                    <span v-if="entry.previousStars === 0" class="history-first-label">First</span>
+                    <span v-if="entry.previousStars === 0" class="history-first-label">{{ $t('lightbox.first') }}</span>
                   </div>
                 </div>
               </div>

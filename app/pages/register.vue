@@ -3,6 +3,9 @@ import type { InvitationRole } from '~/composables/useInvitations'
 
 definePageMeta({ layout: 'auth', auth: false, middleware: ['guest'] })
 
+const { t } = useI18n()
+const apiError = useApiError()
+
 const route = useRoute()
 
 const queryCode = computed(() => {
@@ -41,7 +44,7 @@ const passwordStrength = computed(() => {
   return s
 })
 
-const strengthLabel = computed(() => ['', 'Weak', 'Fair', 'Good', 'Strong'][passwordStrength.value] ?? '')
+const strengthLabel = computed(() => ['', t('register.weak'), t('register.fair'), t('register.good'), t('register.strong')][passwordStrength.value] ?? '')
 const strengthColor = computed(() => ['', 'bg-red-400', 'bg-amber-400', 'bg-blue-400', 'bg-emerald-400'][passwordStrength.value] ?? '')
 
 const { signIn } = useAuth()
@@ -65,7 +68,7 @@ async function loadInvitation(c: string) {
   if (c.length !== 8) {
     manualCode.value = c
     lookupState.value = 'error'
-    lookupError.value = 'Code must be 8 characters.'
+    lookupError.value = t('register.code8')
     return
   }
   lookupState.value = 'loading'
@@ -79,7 +82,7 @@ async function loadInvitation(c: string) {
   } catch (e: any) {
     manualCode.value = c
     lookupState.value = 'error'
-    lookupError.value = e?.data?.message ?? 'This invitation is invalid, used, or expired. Ask the photographer for a new one.'
+    lookupError.value = apiError(e, 'register.badCode')
   }
 }
 
@@ -108,7 +111,7 @@ async function handleRegister() {
     await signIn({ email: email.value, password: password.value }, { redirect: false })
     await navigateTo('/')
   } catch (e: any) {
-    error.value = e?.data?.message ?? 'Registration failed. Please try again.'
+    error.value = apiError(e, 'register.failed')
   } finally {
     loading.value = false
   }
@@ -123,18 +126,18 @@ function handleGoogle() {
 <template>
   <UiCard>
     <div class="card-header">
-      <h1 class="card-title">Create account</h1>
+      <h1 class="card-title">{{ $t('register.title') }}</h1>
       <p class="card-subtitle">
         <template v-if="lookupState === 'ok'">
-          You were invited to PixelShare{{ invitedRole === 'photographer' ? ' as a photographer' : '' }} — finish setting up your account below.
+          {{ $t(invitedRole === 'photographer' ? 'register.invitedPhotographer' : 'register.invited') }}
         </template>
         <template v-else>
-          Registration is invite-only.
+          {{ $t('register.inviteOnly') }}
         </template>
       </p>
-      <div v-if="code" class="code-chip" aria-label="Invitation code">
+      <div v-if="code" class="code-chip" :aria-label="$t('register.invitationCode')">
         <span class="material-symbols-outlined" style="font-size:14px">key</span>
-        <span class="code-chip-label">Code</span>
+        <span class="code-chip-label">{{ $t('register.code') }}</span>
         <span class="code-chip-value">{{ code }}</span>
       </div>
     </div>
@@ -145,7 +148,7 @@ function handleGoogle() {
       class="code-form"
       @submit.prevent="submitManualCode"
     >
-      <label for="manual-code" class="code-form-label">Enter your invitation code</label>
+      <label for="manual-code" class="code-form-label">{{ $t('register.enterCode') }}</label>
       <div class="code-form-row">
         <input
           id="manual-code"
@@ -167,10 +170,10 @@ function handleGoogle() {
           :disabled="manualCodeLength !== 8 || lookupState === 'loading'"
           :loading="lookupState === 'loading'"
         >
-          Verify
+          {{ $t('register.verify') }}
         </UiButton>
       </div>
-      <p class="code-form-hint">8 characters from your invitation email.</p>
+      <p class="code-form-hint">{{ $t('register.codeHint') }}</p>
     </form>
 
     <!-- Invitation banner -->
@@ -182,12 +185,16 @@ function handleGoogle() {
 
     <div v-if="lookupState === 'loading'" class="lookup-loading">
       <span class="material-symbols-outlined lookup-spin">progress_activity</span>
-      Checking invitation…
+      {{ $t('register.checking') }}
     </div>
 
     <template v-if="lookupState === 'ok'">
       <UiAlert variant="info">
-        Invitation accepted. Code <strong>{{ code }}</strong> is single-use.
+        <span>
+          <i18n-t keypath="register.accepted" scope="global">
+            <template #code><strong>{{ code }}</strong></template>
+          </i18n-t>
+        </span>
       </UiAlert>
 
       <UiButton variant="google" size="lg" full @click="handleGoogle">
@@ -199,10 +206,10 @@ function handleGoogle() {
             <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
           </svg>
         </template>
-        Continue with Google
+        {{ $t('auth.google') }}
       </UiButton>
 
-      <UiDivider label="or" />
+      <UiDivider :label="$t('common.or')" />
 
       <form class="form" @submit.prevent="handleRegister">
         <Transition name="err">
@@ -212,7 +219,7 @@ function handleGoogle() {
         <UiInput
           id="name"
           v-model="name"
-          label="Full name"
+          :label="$t('register.fullName')"
           type="text"
           icon="person"
           placeholder="Alex Dubois"
@@ -223,7 +230,7 @@ function handleGoogle() {
         <UiInput
           id="email"
           v-model="email"
-          label="Email (from invitation)"
+          :label="$t('register.emailFromInvite')"
           type="email"
           icon="mail"
           readonly
@@ -234,10 +241,10 @@ function handleGoogle() {
           <UiInput
             id="password"
             v-model="password"
-            label="Password"
+            :label="$t('common.password')"
             type="password"
             icon="lock"
-            placeholder="Min. 8 characters"
+            :placeholder="$t('register.min8')"
             autocomplete="new-password"
             minlength="8"
             required
@@ -268,20 +275,21 @@ function handleGoogle() {
           :disabled="!canSubmit"
           class="mt-1"
         >
-          {{ loading ? 'Creating account…' : 'Create account' }}
+          {{ loading ? $t('setup.creating') : $t('register.title') }}
         </UiButton>
 
         <p class="terms-note">
-          By creating an account you agree to our
-          <a href="#" class="terms-link">Terms of Service</a> and
-          <a href="#" class="terms-link">Privacy Policy</a>.
+          <i18n-t keypath="register.agree" scope="global">
+            <template #terms><a href="#" class="terms-link">{{ $t('register.terms') }}</a></template>
+            <template #privacy><a href="#" class="terms-link">{{ $t('register.privacy') }}</a></template>
+          </i18n-t>
         </p>
       </form>
     </template>
 
     <p class="card-footer">
-      Already have an account?
-      <NuxtLink to="/login" class="auth-link">Sign in</NuxtLink>
+      {{ $t('register.haveAccount') }}
+      <NuxtLink to="/login" class="auth-link">{{ $t('auth.signIn') }}</NuxtLink>
     </p>
   </UiCard>
 </template>

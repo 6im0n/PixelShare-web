@@ -24,7 +24,7 @@ const { isPhotographer } = useRole()
     <!-- Collapse button -->
     <button
       class="collapse-btn"
-      aria-label="Collapse sidebar"
+      :aria-label="$t('layout.collapseSidebar')"
       @click="sidebarOpen = false"
     >
       <span class="material-symbols-outlined" style="font-size:16px">chevron_left</span>
@@ -40,10 +40,10 @@ const { isPhotographer } = useRole()
           <h2 class="library-name">{{ libraryName }}</h2>
           <p class="library-by">
             <template v-if="isPhotographer">
-              <span class="font-semibold text-primary">Your library</span>
+              <span class="font-semibold text-primary">{{ $t('layout.yourLibrary') }}</span>
             </template>
             <template v-else>
-              by <span class="font-semibold">{{ photographerName }}</span>
+              {{ $t('layout.by') }} <span class="font-semibold">{{ photographerName }}</span>
             </template>
           </p>
         </div>
@@ -53,11 +53,11 @@ const { isPhotographer } = useRole()
       <nav v-if="!isPhotographer" class="sidebar-nav">
         <NuxtLink :to="`/libraries/${libraryId}`" class="nav-item" active-class="nav-item--active">
           <span class="material-symbols-outlined filled-icon">star</span>
-          My Selection
+          {{ $t('layout.mySelection') }}
         </NuxtLink>
         <NuxtLink to="/" class="nav-item nav-item--plain">
           <span class="material-symbols-outlined">photo_library</span>
-          All Libraries
+          {{ $t('layout.allLibraries') }}
         </NuxtLink>
       </nav>
 
@@ -65,11 +65,11 @@ const { isPhotographer } = useRole()
       <nav v-if="isPhotographer" class="sidebar-nav">
         <NuxtLink :to="`/libraries/${libraryId}`" class="nav-item" active-class="nav-item--active">
           <span class="material-symbols-outlined filled-icon">photo_library</span>
-          All Photos
+          {{ $t('layout.allPhotos') }}
         </NuxtLink>
         <NuxtLink to="/" class="nav-item nav-item--plain">
           <span class="material-symbols-outlined">apps</span>
-          All Libraries
+          {{ $t('layout.allLibraries') }}
         </NuxtLink>
       </nav>
     </div>
@@ -78,7 +78,7 @@ const { isPhotographer } = useRole()
     <div v-if="isPhotographer" class="sidebar-footer">
       <NuxtLink to="/collections/new" class="new-collection-btn">
         <span class="material-symbols-outlined" style="font-size:18px">add_circle</span>
-        New Collection
+        {{ $t('layout.newCollection') }}
       </NuxtLink>
     </div>
   </aside>

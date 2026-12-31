@@ -1,6 +1,8 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'auth', auth: false })
 
+const apiError = useApiError()
+
 const api   = useApi()
 const route = useRoute()
 
@@ -24,7 +26,7 @@ async function handleSubmit() {
     await api.post('/auth/reset-password', { token: token.value, password: password.value })
     done.value = true
   } catch (e: any) {
-    error.value = e?.data?.message ?? 'Something went wrong. Please try again.'
+    error.value = apiError(e, 'common.somethingWrong')
   } finally {
     loading.value = false
   }
@@ -34,23 +36,23 @@ async function handleSubmit() {
 <template>
   <UiCard>
     <div class="card-header">
-      <h1 class="card-title">Set new password</h1>
-      <p class="card-subtitle">Enter a new password for your account.</p>
+      <h1 class="card-title">{{ $t('auth.newPassTitle') }}</h1>
+      <p class="card-subtitle">{{ $t('auth.newPassSub') }}</p>
     </div>
 
     <template v-if="!token">
       <div class="status-body">
         <span class="material-symbols-outlined status-icon text-red-500">error</span>
-        <p class="status-text">Invalid reset link. Please request a new one.</p>
-        <NuxtLink to="/forgot-password" class="auth-link">Request reset</NuxtLink>
+        <p class="status-text">{{ $t('auth.badResetLink') }}</p>
+        <NuxtLink to="/forgot-password" class="auth-link">{{ $t('auth.requestReset') }}</NuxtLink>
       </div>
     </template>
 
     <template v-else-if="done">
       <div class="status-body">
         <span class="material-symbols-outlined status-icon text-emerald-500">check_circle</span>
-        <p class="status-text">Password updated! You can now sign in with your new password.</p>
-        <NuxtLink to="/login" class="auth-link">Sign in</NuxtLink>
+        <p class="status-text">{{ $t('auth.passUpdated') }}</p>
+        <NuxtLink to="/login" class="auth-link">{{ $t('auth.signIn') }}</NuxtLink>
       </div>
     </template>
 
@@ -63,25 +65,25 @@ async function handleSubmit() {
         <UiInput
           id="password"
           v-model="password"
-          label="New password"
+          :label="$t('auth.newPassword')"
           type="password"
           icon="lock"
           placeholder="••••••••"
           autocomplete="new-password"
           required
-          :error="weak ? 'Minimum 8 characters' : undefined"
+          :error="weak ? $t('auth.min8') : undefined"
         />
 
         <UiInput
           id="password2"
           v-model="password2"
-          label="Confirm password"
+          :label="$t('auth.confirmPassword')"
           type="password"
           icon="lock"
           placeholder="••••••••"
           autocomplete="new-password"
           required
-          :error="mismatch ? 'Passwords do not match' : undefined"
+          :error="mismatch ? $t('auth.mismatch') : undefined"
         />
 
         <UiButton
@@ -93,12 +95,12 @@ async function handleSubmit() {
           :disabled="!canSubmit"
           class="mt-1"
         >
-          {{ loading ? 'Saving…' : 'Set new password' }}
+          {{ loading ? $t('common.saving') : $t('auth.newPassTitle') }}
         </UiButton>
       </form>
 
       <p class="card-footer">
-        <NuxtLink to="/login" class="auth-link">Back to sign in</NuxtLink>
+        <NuxtLink to="/login" class="auth-link">{{ $t('auth.backToSignIn') }}</NuxtLink>
       </p>
     </template>
   </UiCard>

@@ -3,10 +3,6 @@ defineProps<{
   libraryName?: string
 }>()
 
-const emit = defineEmits<{
-  submit: []
-}>()
-
 const { sidebarOpen, showPhotographerStars } = useLayoutState()
 const { isDark, toggle: toggleDark } = useColorMode()
 const { isPhotographer, isAdmin } = useRole()
@@ -19,6 +15,7 @@ const initials = computed(() => {
 })
 
 const { requestUpload } = useUploadTrigger()
+const { requestSubmit } = useSubmitTrigger()
 
 // Upload button only relevant when inside a library
 const inLibrary = computed(() => route.path.startsWith('/libraries/'))
@@ -30,20 +27,20 @@ const inLibrary = computed(() => route.path.startsWith('/libraries/'))
     <div class="header-left">
       <button
         class="icon-btn"
-        :aria-label="sidebarOpen ? 'Close sidebar' : 'Open sidebar'"
+        :aria-label="sidebarOpen ? $t('layout.closeSidebar') : $t('layout.openSidebar')"
         @click="sidebarOpen = !sidebarOpen"
       >
         <span class="material-symbols-outlined">{{ sidebarOpen ? 'menu_open' : 'menu' }}</span>
       </button>
 
-      <NuxtLink to="/" class="brand-link" aria-label="PixelShare home">
+      <NuxtLink to="/" class="brand-link" :aria-label="$t('layout.home')">
         <img src="/pixelshare_icon.svg" alt="" class="brand-logo">
         <span class="brand">PixelShare</span>
       </NuxtLink>
 
       <nav class="header-nav">
-        <NuxtLink to="/" class="nav-btn" active-class="nav-btn--active">Libraries</NuxtLink>
-        <NuxtLink v-if="isAdmin" to="/admin" class="nav-btn" active-class="nav-btn--active">Users</NuxtLink>
+        <NuxtLink to="/" class="nav-btn" active-class="nav-btn--active">{{ $t('layout.libraries') }}</NuxtLink>
+        <NuxtLink v-if="isAdmin" to="/admin" class="nav-btn" active-class="nav-btn--active">{{ $t('layout.users') }}</NuxtLink>
       </nav>
     </div>
 
@@ -53,21 +50,21 @@ const inLibrary = computed(() => route.path.startsWith('/libraries/'))
       <button
         class="photo-stars-btn"
         :class="showPhotographerStars ? 'photo-stars-btn--active' : ''"
-        :aria-label="showPhotographerStars ? 'Hide photographer stars' : 'Show photographer stars'"
+        :aria-label="showPhotographerStars ? $t('layout.hidePhotographerStars') : $t('layout.showPhotographerStars')"
         @click="showPhotographerStars = !showPhotographerStars"
       >
         <span class="material-symbols-outlined" style="font-size:18px">
           {{ showPhotographerStars ? 'visibility' : 'visibility_off' }}
         </span>
         <span class="photo-stars-label">
-          {{ isPhotographer ? 'Model stars' : 'Photographer stars' }}
+          {{ isPhotographer ? $t('layout.modelStars') : $t('layout.photographerStars') }}
         </span>
       </button>
 
       <!-- Dark mode toggle -->
       <button
         class="icon-btn"
-        :aria-label="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
+        :aria-label="isDark ? $t('layout.toLight') : $t('layout.toDark')"
         @click="toggleDark"
       >
         <span class="material-symbols-outlined">{{ isDark ? 'light_mode' : 'dark_mode' }}</span>
@@ -78,17 +75,17 @@ const inLibrary = computed(() => route.path.startsWith('/libraries/'))
       <!-- Photographer: Upload button — only when inside a library -->
       <button v-if="isPhotographer && inLibrary" class="upload-btn" @click="requestUpload">
         <span class="material-symbols-outlined" style="font-size:16px">upload</span>
-        <span class="action-label">Upload Photos</span>
+        <span class="action-label">{{ $t('layout.uploadPhotos') }}</span>
       </button>
 
       <!-- Model: Submit Selection button — only when inside a library -->
-      <button v-else-if="!isPhotographer && inLibrary" class="submit-btn" @click="emit('submit')">
+      <button v-else-if="!isPhotographer && inLibrary" class="submit-btn" @click="requestSubmit">
         <span class="material-symbols-outlined" style="font-size:16px">check_circle</span>
-        <span class="action-label">Submit Selection</span>
+        <span class="action-label">{{ $t('layout.submitSelection') }}</span>
       </button>
 
       <!-- Avatar — links to account settings -->
-      <NuxtLink to="/account" class="avatar" aria-label="Account settings">
+      <NuxtLink to="/account" class="avatar" :aria-label="$t('layout.accountSettings')">
         {{ initials }}
       </NuxtLink>
     </div>

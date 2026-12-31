@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { SortBy, SortDir } from '~/composables/useLibraryFilters'
 
+const { t } = useI18n()
+
 const props = defineProps<{
   totalCount:    number
   filteredCount: number
@@ -22,20 +24,20 @@ const { isPhotographer } = useRole()
 
 const sortByOptions = computed<{ value: SortBy; label: string }[]>(() => {
   const base: { value: SortBy; label: string }[] = [
-    { value: 'uploadedAt', label: 'Date added' },
-    { value: 'filename',   label: 'Name' },
+    { value: 'uploadedAt', label: t('filters.dateAdded') },
+    { value: 'filename',   label: t('common.name') },
   ]
   if (isPhotographer.value) {
     return [
       ...base,
-      { value: 'modelStars',        label: 'Model stars' },
-      { value: 'photographerStars', label: 'My stars' },
+      { value: 'modelStars',        label: t('layout.modelStars') },
+      { value: 'photographerStars', label: t('filters.myStars') },
     ]
   }
   return [
     ...base,
-    { value: 'myStars',           label: 'My stars' },
-    { value: 'photographerStars', label: 'Photographer stars' },
+    { value: 'myStars',           label: t('filters.myStars') },
+    { value: 'photographerStars', label: t('layout.photographerStars') },
   ]
 })
 
@@ -45,13 +47,13 @@ watchEffect(() => {
   if (!valid) setSortBy('uploadedAt')
 })
 
-const sortDirOptions: { value: SortDir; label: string; icon: string }[] = [
-  { value: 'desc', label: 'Highest first', icon: 'arrow_downward' },
-  { value: 'asc',  label: 'Lowest first',  icon: 'arrow_upward'   },
-]
+const sortDirOptions = computed<{ value: SortDir; label: string; icon: string }[]>(() => [
+  { value: 'desc', label: t('filters.highest'), icon: 'arrow_downward' },
+  { value: 'asc',  label: t('filters.lowest'),  icon: 'arrow_upward'   },
+])
 
 const currentSortLabel = computed(() =>
-  sortByOptions.value.find(o => o.value === sortBy.value)?.label ?? 'Sort'
+  sortByOptions.value.find(o => o.value === sortBy.value)?.label ?? t('filters.sort')
 )
 
 function pickSortBy(by: SortBy) {
@@ -97,13 +99,13 @@ onBeforeUnmount(() => {
       <input
         v-model="filterName"
         type="text"
-        placeholder="Search by name"
+        :placeholder="$t('filters.search')"
         class="name-input"
       />
       <button
         v-if="filterName"
         class="clear-name-btn"
-        aria-label="Clear"
+        :aria-label="$t('common.clear')"
         @click="filterName = ''"
       >
         <span class="material-symbols-outlined" style="font-size:14px">close</span>
@@ -113,14 +115,14 @@ onBeforeUnmount(() => {
     <div class="filters-scroll">
       <!-- ── Star filters ────────────────────────────────── -->
       <div class="filter-group">
-        <span class="group-label">Stars</span>
+        <span class="group-label">{{ $t('common.stars') }}</span>
 
         <UiButton
           variant="chip"
           :active="filterStars === null && !filterUnstarred"
           @click="clearAll"
         >
-          All
+          {{ $t('filters.all') }}
         </UiButton>
 
         <UiButton
@@ -151,7 +153,7 @@ onBeforeUnmount(() => {
           @click="toggleNewOnly"
         >
           <span class="material-symbols-outlined" style="font-size:13px">fiber_new</span>
-          New
+          {{ $t('filters.new') }}
         </UiButton>
 
         <UiButton
@@ -160,7 +162,7 @@ onBeforeUnmount(() => {
           @click="toggleUnstarred"
         >
           <span class="material-symbols-outlined" style="font-size:13px">star_border</span>
-          Unstarred
+          {{ $t('filters.unstarred') }}
         </UiButton>
       </div>
     </div>
@@ -184,7 +186,7 @@ onBeforeUnmount(() => {
 
       <Transition name="menu">
         <div v-if="sortOpen" class="sort-menu" role="menu">
-          <p class="menu-section-label">Sort by</p>
+          <p class="menu-section-label">{{ $t('filters.sortBy') }}</p>
           <button
             v-for="opt in sortByOptions"
             :key="opt.value"
@@ -205,7 +207,7 @@ onBeforeUnmount(() => {
 
           <div class="menu-divider" />
 
-          <p class="menu-section-label">Order</p>
+          <p class="menu-section-label">{{ $t('filters.order') }}</p>
           <button
             v-for="opt in sortDirOptions"
             :key="opt.value"
@@ -233,7 +235,7 @@ onBeforeUnmount(() => {
       <Transition name="fade">
         <UiButton v-if="hasActiveFilters" variant="ghost" size="sm" @click="clearAll">
           <span class="material-symbols-outlined" style="font-size:13px">close</span>
-          Clear
+          {{ $t('common.clear') }}
         </UiButton>
       </Transition>
 

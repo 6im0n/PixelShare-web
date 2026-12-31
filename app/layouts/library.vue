@@ -1,22 +1,28 @@
 <script setup lang="ts">
+const { t } = useI18n()
+
 const route = useRoute()
 const libraryId = computed(() => route.params.id as string ?? '')
 
 const { sidebarOpen } = useLayoutState()
 const { get: getLibrary } = useLibraries()
 
-const libraryName = ref('…')
-const photographerName = ref('…')
+const loadedName = ref<string | null>(null)
+const loadedPhotographer = ref<string | null>(null)
+const loadFailed = ref(false)
+const libraryName = computed(() => loadedName.value ?? (loadFailed.value ? t('common.library') : '…'))
+const photographerName = computed(() => loadFailed.value ? '' : loadedPhotographer.value ?? t('common.photographer'))
 
 watch(libraryId, async (id) => {
   if (!id) return
+  loadFailed.value = false
   try {
     const lib = await getLibrary(id)
-    libraryName.value = lib.name
-    photographerName.value = lib.photographerName ?? 'Photographer'
+    loadedName.value = lib.name
+    loadedPhotographer.value = lib.photographerName ?? null
   } catch {
-    libraryName.value = 'Library'
-    photographerName.value = ''
+    loadedName.value = null
+    loadFailed.value = true
   }
 }, { immediate: true })
 

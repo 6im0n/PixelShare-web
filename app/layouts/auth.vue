@@ -8,8 +8,10 @@ const year = new Date().getFullYear()
     <!-- Mesh gradient background -->
     <div class="auth-bg" />
 
+    <UiLocaleSwitch class="locale-switch" />
+
     <!-- Dark mode toggle -->
-    <button class="dark-toggle" :aria-label="isDark ? 'Light mode' : 'Dark mode'" @click="toggleDark">
+    <button class="dark-toggle" :aria-label="isDark ? $t('layout.lightMode') : $t('layout.darkMode')" @click="toggleDark">
       <span class="material-symbols-outlined" style="font-size:18px">
         {{ isDark ? 'light_mode' : 'dark_mode' }}
       </span>
@@ -28,13 +30,17 @@ const year = new Date().getFullYear()
 
       <!-- Footer -->
       <p class="auth-footer">
-        © {{ year }} PixelShare · <a href="#" class="footer-link">Privacy</a> · <a href="#" class="footer-link">Terms</a>
+        © {{ year }} PixelShare · <a href="#" class="footer-link">{{ $t('layout.privacy') }}</a> · <a href="#" class="footer-link">{{ $t('layout.terms') }}</a>
       </p>
     </div>
   </div>
 </template>
 
 <style scoped>
+.locale-switch {
+  @apply absolute top-5 right-16 z-10;
+}
+
 .auth-root {
   @apply relative min-h-screen flex flex-col font-body;
   @apply text-on-surface dark:text-slate-100;
