@@ -115,7 +115,7 @@ function toggleReady() {
 
 .ready-thumb {
   @apply absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-surface-container-low transition-all;
-  
+
 }
 
 .ready--on { @apply text-on-surface; }
