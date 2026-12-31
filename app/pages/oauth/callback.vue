@@ -1,7 +1,7 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'auth', auth: false })
 
-const { t } = useI18n()
+const { t, te } = useI18n()
 
 const { getSession } = useAuth()
 const tokenCookie = useCookie('auth.token', {
@@ -19,6 +19,12 @@ const error = ref<string | null>(null)
 onMounted(async () => {
   const frag = window.location.hash.replace(/^#/, '')
   const params = new URLSearchParams(frag)
+  const code = params.get('error')
+  if (code) {
+    const key = `auth.oauthErrors.${code}`
+    error.value = te(key) ? t(key) : t('auth.oauthErrors.failed')
+    return
+  }
   const accessToken = params.get('accessToken')
   const rt = params.get('refreshToken')
   if (!accessToken || !rt) {
@@ -34,16 +40,22 @@ onMounted(async () => {
 
 <template>
   <UiCard>
-    <div class="card-header">
+    <div v-if="error" class="card-error" role="alert">
+      <UiMascot mood="oops" />
+      <h1 class="card-title">{{ $t('auth.oauthFailedTitle') }}</h1>
+      <p class="card-subtitle">{{ error }}</p>
+      <UiButton variant="primary" size="lg" full @click="navigateTo('/login')">{{ $t('auth.backToSignIn') }}</UiButton>
+    </div>
+    <div v-else class="card-header">
       <h1 class="card-title">{{ $t('auth.signingYouIn') }}</h1>
       <p class="card-subtitle">{{ $t('auth.googleWait') }}</p>
     </div>
-    <UiAlert v-if="error" variant="error">{{ error }}</UiAlert>
   </UiCard>
 </template>
 
 <style scoped>
 .card-header { @apply flex flex-col gap-1; }
+.card-error { @apply flex flex-col items-center gap-4 text-center; }
 .card-title { @apply text-2xl font-extrabold font-headline tracking-tight; }
 .card-subtitle { @apply text-sm text-on-surface-variant; }
 </style>

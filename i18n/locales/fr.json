@@ -97,7 +97,16 @@
     "badVerifyLink": "Lien de vérification invalide ou expiré.",
     "oauthMissing": "Jetons de connexion manquants dans la réponse de Google.",
     "signingYouIn": "Connexion en cours…",
-    "googleWait": "Veuillez patienter pendant la connexion avec Google."
+    "googleWait": "Veuillez patienter pendant la connexion avec Google.",
+    "oauthFailedTitle": "La connexion Google a échoué",
+    "oauthErrors": {
+      "account_exists": "Vous avez déjà un compte avec cet e-mail. Connectez-vous avec votre mot de passe.",
+      "invite_required": "Il faut une invitation pour créer un compte. Ouvrez d'abord le lien reçu dans votre e-mail d'invitation.",
+      "invite_invalid": "Cette invitation est invalide, expirée ou destinée à une autre adresse e-mail. Demandez-en une nouvelle.",
+      "cancelled": "La connexion avec Google a été annulée.",
+      "expired": "La connexion a pris trop de temps. Veuillez réessayer.",
+      "failed": "Un problème est survenu avec Google. Veuillez réessayer."
+    }
   },
   "setup": {
     "failed": "Échec de la configuration.",
