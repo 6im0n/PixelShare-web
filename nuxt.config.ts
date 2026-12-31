@@ -109,6 +109,7 @@ export default defineNuxtConfig({
           email: 'string',
           name:  'string',
           role:  "'admin' | 'photographer' | 'client'",
+          language: "'en' | 'fr' | undefined",
         },
       },
     },

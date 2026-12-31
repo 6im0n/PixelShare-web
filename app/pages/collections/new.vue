@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { Language } from '~/types'
 import AddMemberControls, { type PickedMember, type InvitedMember } from '~/components/collection/AddMemberControls.vue'
 
 definePageMeta({ layout: 'library' })
@@ -33,6 +34,7 @@ interface DraftMember {
   email?:        string
   avatarUrl?:    string
   hint?:         string
+  language?:     Language
   readyToShare:  boolean
 }
 
@@ -74,6 +76,7 @@ function onInvite(payload: InvitedMember) {
     email:        payload.email,
     name:         payload.name,
     hint:         t('collection.inviteHint'),
+    language:     payload.language,
     readyToShare: false,
   }]
   showAddPanel.value = false
@@ -112,6 +115,7 @@ async function handleSubmit() {
         invitationId: m.invitationId,
         email:        m.email,
         name:         m.name,
+        language:     m.language,
         readyToShare: m.readyToShare,
       })),
     })

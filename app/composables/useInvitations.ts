@@ -1,3 +1,5 @@
+import type { Language } from '~/types'
+
 export type InvitationStatus = 'pending' | 'consumed' | 'revoked' | 'expired'
 
 export type InvitationRole = 'photographer' | 'client'
@@ -35,6 +37,7 @@ export interface CreateInvitationInput {
   email: string
   name: string
   role?: InvitationRole
+  language?: Language
   libraryIds?: string[]
 }
 
@@ -51,6 +54,7 @@ export function useInvitations() {
       email,
       name,
       role: input.role,
+      language: input.language,
       libraryIds: input.libraryIds,
     })
   }

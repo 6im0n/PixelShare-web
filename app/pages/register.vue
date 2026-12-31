@@ -3,7 +3,7 @@ import type { InvitationRole } from '~/composables/useInvitations'
 
 definePageMeta({ layout: 'auth', auth: false, middleware: ['guest'] })
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const apiError = useApiError()
 
 const route = useRoute()
@@ -106,6 +106,7 @@ async function handleRegister() {
         email: email.value,
         password: password.value,
         invitationCode: code.value,
+        language: locale.value,
       },
     })
     await signIn({ email: email.value, password: password.value }, { redirect: false })
