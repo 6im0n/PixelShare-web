@@ -26,6 +26,6 @@ const { locales } = useI18n()
 
 <style scoped>
 .language-picker { @apply flex flex-col gap-1.5; }
-.language-label { @apply text-xs font-semibold tracking-wide text-on-surface dark:text-white/70; }
+.language-label { @apply text-xs font-semibold tracking-wide text-on-surface; }
 .language-options { @apply flex gap-2; }
 </style>

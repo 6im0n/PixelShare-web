@@ -289,7 +289,8 @@
     "delete": "Delete photo",
     "rateN": "Rate {n} star | Rate {n} stars",
     "nothingSelected": "Select at least one photo first by giving it stars.",
-    "submitSent": "Selection sent."
+    "submitSent": "Selection sent.",
+    "empty": "No photos here yet."
   },
   "filters": {
     "dateAdded": "Date added",
@@ -323,7 +324,8 @@
     "tooLarge": "file too large (>{n} MiB)",
     "unauthorized": "unauthorized",
     "errorStatus": "upload failed ({status})",
-    "network": "network error"
+    "network": "network error",
+    "allDone": "All photos uploaded!"
   },
   "lightbox": {
     "hideHistory": "Hide history panel (H)",
@@ -422,5 +424,12 @@
     "invitation_not_found_or_no_longer_valid": "This invitation is invalid, used, or expired. Ask for a new one.",
     "invitation_invalid_or_expired": "This invitation is invalid or has expired.",
     "not_your_invitation": "This is not your invitation."
+  },
+  "errorPage": {
+    "notFound": "Page not found",
+    "broke": "Something broke",
+    "notFoundText": "This page does not exist or has moved.",
+    "brokeText": "Try again in a moment.",
+    "home": "Back to home"
   }
 }

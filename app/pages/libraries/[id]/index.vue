@@ -12,7 +12,7 @@ const formatDate = useFormatDate()
 const route = useRoute()
 const libraryId = route.params.id as string
 
-const { photos, starredPhotos, totalCount, pendingCount, setStars, getPhotoHistory, submitSelection, clearMyStars, deletePhoto, fetchPhotos } = useLibraryPhotos(libraryId)
+const { photos, starredPhotos, totalCount, pendingCount, setStars, getPhotoHistory, submitSelection, clearMyStars, deletePhoto, fetchPhotos, loading: photosLoading, error: photosError } = useLibraryPhotos(libraryId)
 const { markViewed, isViewed } = useViewedPhotos()
 const { filterStars, filterNewOnly, filterUnstarred, filterName, sortBy, sortDir, hasActiveFilters, clearAll: clearFilters } = useLibraryFilters()
 
@@ -79,18 +79,25 @@ async function handleSetStars(id: string, stars: number) {
 }
 
 const selectionFeedback = ref<{ kind: 'success' | 'error', text: string } | null>(null)
+const selectionSent = ref(false)
 const submittingSelection = ref(false)
+let sentTimer: ReturnType<typeof setTimeout> | undefined
+onBeforeUnmount(() => clearTimeout(sentTimer))
+
 async function handleSubmitSelection() {
   if (submittingSelection.value) return
+  selectionFeedback.value = null
+  selectionSent.value = false
+  clearTimeout(sentTimer)
   if (starredPhotos.value.length === 0) {
     selectionFeedback.value = { kind: 'error', text: t('photos.nothingSelected') }
     return
   }
   submittingSelection.value = true
-  selectionFeedback.value = null
   try {
     await submitSelection()
-    selectionFeedback.value = { kind: 'success', text: t('photos.submitSent') }
+    selectionSent.value = true
+    sentTimer = setTimeout(() => { selectionSent.value = false }, 6000)
   } catch (e: any) {
     selectionFeedback.value = { kind: 'error', text: apiError(e, 'photos.submitFailed') }
   } finally {
@@ -500,6 +507,16 @@ async function handleInviteMember(payload: InvitedMember) {
     </div>
   </Transition>
 
+  <Transition name="lightbox">
+    <div v-if="selectionSent" class="selection-toast selection-toast--sent" role="status">
+      <UiMascot mood="starstruck" :size="72" />
+      <p>{{ $t('photos.submitSent') }}</p>
+      <button class="toast-close" :aria-label="$t('common.dismiss')" @click="selectionSent = false">
+        <span class="material-symbols-outlined" style="font-size:16px">close</span>
+      </button>
+    </div>
+  </Transition>
+
   <!-- Selection limit modal -->
   <Transition name="lightbox">
     <div
@@ -584,8 +601,21 @@ async function handleInviteMember(payload: InvitedMember) {
     @open="openLightbox"
     @delete="handleDeletePhoto"
   />
+  <div v-else-if="photosLoading" class="empty-state">
+    <UiMascot mood="curious" />
+    <p class="empty-title">{{ $t('common.loading') }}</p>
+  </div>
+  <div v-else-if="photosError" class="empty-state" role="alert">
+    <UiMascot mood="oops" />
+    <p class="empty-title">{{ photosError }}</p>
+    <button class="empty-clear" @click="fetchPhotos">{{ $t('common.retry') }}</button>
+  </div>
+  <div v-else-if="!photos.length" class="empty-state">
+    <UiMascot mood="sleepy" />
+    <p class="empty-title">{{ $t('photos.empty') }}</p>
+  </div>
   <div v-else class="empty-state">
-    <span class="material-symbols-outlined empty-icon">filter_list_off</span>
+    <UiMascot mood="curious" />
     <p class="empty-title">{{ $t('photos.noMatch') }}</p>
     <button class="empty-clear" @click="clearFilters">{{ $t('photos.clearFilters') }}</button>
   </div>
@@ -622,12 +652,12 @@ async function handleInviteMember(payload: InvitedMember) {
 
 .page-title {
   @apply text-2xl sm:text-4xl font-extrabold font-headline tracking-tight mb-1.5 sm:mb-2;
-  @apply text-on-surface dark:text-slate-100;
+  @apply text-on-surface;
 }
 
 .page-desc {
   @apply text-sm sm:text-base font-body;
-  @apply text-on-surface-variant dark:text-slate-400;
+  @apply text-on-surface-variant;
 }
 
 /* Empty state */
@@ -635,18 +665,13 @@ async function handleInviteMember(payload: InvitedMember) {
   @apply flex flex-col items-center gap-3 py-24 text-center;
 }
 
-.empty-icon {
-  @apply text-on-surface-variant/20 dark:text-white/15;
-  font-size: 48px !important;
-}
-
 .empty-title {
-  @apply text-sm font-semibold text-on-surface-variant dark:text-slate-500;
+  @apply text-sm font-semibold text-on-surface-variant;
 }
 
 .empty-clear {
   @apply px-4 py-2 rounded-full text-sm font-semibold;
-  @apply text-primary border border-primary/30;
+  @apply text-primary border border-primary;
   @apply hover:bg-primary/5 transition-colors;
 }
 
@@ -667,8 +692,8 @@ async function handleInviteMember(payload: InvitedMember) {
 .members-field {
   @apply flex items-center gap-2 flex-wrap min-w-0;
   @apply px-3 py-1.5 rounded-xl;
-  @apply bg-slate-100/70 dark:bg-slate-800/60;
-  @apply border border-outline-variant/20 dark:border-white/5;
+  @apply bg-surface-container-low;
+  @apply border border-primary;
   max-width: 100%;
 }
 @media (min-width: 640px) {
@@ -677,7 +702,7 @@ async function handleInviteMember(payload: InvitedMember) {
 
 .members-label {
   @apply flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider;
-  @apply text-on-surface-variant dark:text-slate-400;
+  @apply text-on-surface-variant;
 }
 
 .members-list {
@@ -690,11 +715,11 @@ async function handleInviteMember(payload: InvitedMember) {
 }
 
 .member-chip--registered {
-  @apply bg-primary/10 dark:bg-primary/20 text-primary dark:text-sky-300;
+  @apply bg-primary-container text-primary;
 }
 
 .member-chip--pending {
-  @apply bg-amber-500/15 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300;
+  @apply bg-primary-container text-on-surface;
 }
 
 .member-name {
@@ -711,14 +736,14 @@ async function handleInviteMember(payload: InvitedMember) {
 }
 
 .member-chip--registered .member-remove {
-  @apply text-primary/70 dark:text-sky-300/70;
+  @apply text-primary/70;
 }
 .member-chip--pending .member-remove {
-  @apply text-amber-700/70 dark:text-amber-300/70;
+  @apply text-on-surface;
 }
 
 .members-empty {
-  @apply text-xs italic text-on-surface-variant/60 dark:text-slate-500;
+  @apply text-xs italic text-on-surface-variant/60;
 }
 
 /* Toast */
@@ -727,34 +752,26 @@ async function handleInviteMember(payload: InvitedMember) {
 }
 .selection-toast {
   @apply fixed top-20 left-1/2 -translate-x-1/2 z-[110] flex items-start gap-2;
-  @apply p-2 rounded-2xl shadow-xl bg-white dark:bg-slate-900;
+  @apply p-2 rounded-2xl border border-primary bg-surface-container-low;
   @apply max-w-[calc(100vw-2rem)];
 }
+.selection-toast--sent { @apply items-center gap-3 pr-3 text-base; }
 .toast-close {
-  @apply p-1 rounded-full text-on-surface-variant/70 hover:bg-black/5 dark:hover:bg-white/10;
+  @apply p-1 rounded-full text-on-surface-variant/70 hover:bg-primary/10;
   @apply transition-colors;
 }
 
 /* Add-a-model modal */
 .modal-backdrop {
   @apply fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-6;
-  background: rgba(8, 13, 30, 0.45);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgb(5 43 32 / 0.55);
 }
 
 .modal-card {
-  @apply w-full sm:max-w-lg flex flex-col gap-5 p-5 sm:p-6;
-  @apply rounded-t-3xl sm:rounded-3xl;
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  box-shadow:
-    0 32px 80px rgba(0, 40, 120, 0.18),
-    0 8px 24px rgba(0, 40, 120, 0.10);
-}
-.dark .modal-card {
-  background: rgba(8, 13, 30, 0.92);
-  border-color: rgba(255, 255, 255, 0.08);
+  @apply w-full sm:max-w-lg flex flex-col gap-5 p-5 sm:p-6 bg-surface-container-low;
+  border: var(--line) solid rgb(var(--c-primary));
+  border-left-width: 14px;
+  border-radius: 12px;
 }
 
 .modal-head {
@@ -763,12 +780,12 @@ async function handleInviteMember(payload: InvitedMember) {
 
 .modal-title {
   @apply text-lg sm:text-xl font-headline font-bold;
-  @apply text-on-surface dark:text-slate-100;
+  @apply text-on-surface;
 }
 
 .modal-sub {
   @apply text-xs sm:text-sm mt-0.5;
-  @apply text-on-surface-variant/85 dark:text-slate-400;
+  @apply text-on-surface-variant/85;
 }
 
 .dupe-list {
@@ -777,17 +794,17 @@ async function handleInviteMember(payload: InvitedMember) {
 
 .dupe-item {
   @apply flex items-center gap-2.5 px-3 py-2 rounded-xl;
-  @apply bg-amber-50/60 dark:bg-amber-900/15;
-  @apply border border-amber-200/60 dark:border-amber-800/40;
+  @apply bg-primary-container;
+  @apply border border-primary;
 }
 
 .dupe-icon {
-  @apply text-amber-600 dark:text-amber-400 flex-shrink-0;
+  @apply text-on-surface flex-shrink-0;
   font-size: 16px !important;
 }
 
 .dupe-name {
-  @apply text-xs font-mono truncate text-on-surface dark:text-slate-200;
+  @apply text-xs font-mono truncate text-on-surface;
 }
 
 .confirm-actions {
@@ -797,8 +814,8 @@ async function handleInviteMember(payload: InvitedMember) {
 /* Upload panel */
 .upload-panel {
   @apply mb-6 p-4 sm:p-5 rounded-2xl;
-  @apply bg-white/70 dark:bg-slate-900/50;
-  @apply border border-outline-variant/20 dark:border-white/5;
+  @apply bg-surface-container-low;
+  @apply border border-primary;
   @apply flex flex-col gap-4;
 }
 .upload-panel-head {
@@ -806,9 +823,9 @@ async function handleInviteMember(payload: InvitedMember) {
 }
 .upload-panel-title {
   @apply text-base sm:text-lg font-headline font-bold;
-  @apply text-on-surface dark:text-slate-100;
+  @apply text-on-surface;
 }
 .upload-panel-sub {
-  @apply text-xs text-on-surface-variant dark:text-slate-400 mt-0.5;
+  @apply text-xs text-on-surface-variant mt-0.5;
 }
 </style>

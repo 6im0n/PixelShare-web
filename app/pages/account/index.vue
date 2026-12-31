@@ -91,7 +91,7 @@ async function savePassword() {
       <button class="back-btn" @click="$router.back()">
         <span class="material-symbols-outlined" style="font-size:18px">arrow_back</span>
       </button>
-      <div class="avatar-large" aria-hidden="true">{{ initials || '·' }}</div>
+      <div class="avatar-large tex-avatar" aria-hidden="true"><b>{{ initials || '·' }}</b></div>
       <div class="page-titles">
         <h1 class="page-title">{{ $t('account.title') }}</h1>
         <p class="page-sub">{{ $t('account.sub') }}</p>
@@ -293,24 +293,22 @@ async function savePassword() {
 }
 
 .back-btn {
-  @apply p-2 rounded-lg text-on-surface-variant hover:bg-black/5 dark:hover:bg-white/5 transition-colors;
+  @apply p-2 rounded-lg text-on-surface-variant hover:bg-primary/10 transition-colors;
 }
 
 .avatar-large {
-  @apply w-14 h-14 rounded-full bg-primary/15 text-primary;
-  @apply flex items-center justify-center font-headline font-bold text-xl;
-  @apply ring-1 ring-inset ring-primary/20;
+  @apply w-14 h-14 text-sm;
 }
 
 .page-titles { @apply flex flex-col gap-0.5; }
 
 .page-title {
   @apply text-2xl sm:text-3xl font-headline font-extrabold tracking-tight;
-  @apply text-on-surface dark:text-white;
+  @apply text-on-surface;
 }
 
 .page-sub {
-  @apply text-sm text-on-surface-variant dark:text-white/55;
+  @apply text-sm text-on-surface-variant;
 }
 
 .sections {
@@ -321,11 +319,11 @@ async function savePassword() {
 
 .section-title {
   @apply text-lg font-headline font-bold tracking-tight;
-  @apply text-on-surface dark:text-white;
+  @apply text-on-surface;
 }
 
 .section-sub {
-  @apply text-sm text-on-surface-variant dark:text-white/50;
+  @apply text-sm text-on-surface-variant;
 }
 
 .form { @apply flex flex-col gap-4; }

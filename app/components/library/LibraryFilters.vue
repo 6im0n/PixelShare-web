@@ -135,7 +135,7 @@ onBeforeUnmount(() => {
         >
           <span
             class="material-symbols-outlined filled-icon"
-            :class="filterStars === n ? 'text-amber-400' : 'text-amber-400/60'"
+            :class="filterStars === n ? '' : 'opacity-60'"
             style="font-size:12px"
           >star</span>
           {{ n }}
@@ -241,7 +241,7 @@ onBeforeUnmount(() => {
 
       <span class="photo-count">
         <span :class="hasActiveFilters ? 'text-primary font-bold' : ''">{{ filteredCount }}</span>
-        <span class="text-on-surface-variant dark:text-white/35">/{{ totalCount }}</span>
+        <span class="text-on-surface-variant">/{{ totalCount }}</span>
       </span>
     </div>
   </div>
@@ -254,25 +254,25 @@ onBeforeUnmount(() => {
 
 .name-search {
   @apply relative flex items-center flex-shrink-0;
-  @apply rounded-full border border-outline-variant/40 dark:border-white/10;
-  @apply bg-surface-container-low/60 dark:bg-white/5;
+  @apply rounded-full border border-primary;
+  @apply bg-surface-container-low;
   @apply px-3 py-1.5 gap-1.5;
 }
 
 .search-icon {
-  @apply text-on-surface-variant/60 dark:text-white/40;
+  @apply text-on-surface-variant/60;
   font-size: 16px !important;
 }
 
 .name-input {
   @apply bg-transparent outline-none text-sm w-24 sm:w-44 min-w-0;
-  @apply text-on-surface dark:text-slate-100;
-  @apply placeholder:text-on-surface-variant/50 dark:placeholder:text-white/30;
+  @apply text-on-surface;
+  @apply placeholder:text-on-surface-variant/60;
 }
 
 .clear-name-btn {
   @apply p-0.5 rounded-full text-on-surface-variant/70;
-  @apply hover:bg-black/5 dark:hover:bg-white/10 transition-colors;
+  @apply hover:bg-primary/10 transition-colors;
 }
 
 .filters-scroll {
@@ -289,12 +289,12 @@ onBeforeUnmount(() => {
 
 .group-label {
   @apply text-[10px] font-bold uppercase tracking-widest;
-  @apply text-on-surface-variant/50 dark:text-white/30;
+  @apply text-on-surface-variant/60;
   @apply hidden sm:block mr-0.5 flex-shrink-0;
 }
 
 .separator {
-  @apply w-px h-4 bg-outline-variant/30 dark:bg-white/10 flex-shrink-0 mx-0.5;
+  @apply w-px h-4 bg-primary flex-shrink-0 mx-0.5;
 }
 
 .filters-end {
@@ -302,7 +302,7 @@ onBeforeUnmount(() => {
 }
 
 .photo-count {
-  @apply text-xs font-mono text-on-surface dark:text-slate-300 pr-1;
+  @apply text-xs font-mono text-on-surface pr-1;
 }
 
 /* ── Sort dropdown ─────────────────────────────────────────── */
@@ -316,10 +316,8 @@ onBeforeUnmount(() => {
 
 .sort-menu {
   @apply absolute right-0 z-20 mt-2 w-56 origin-top-right p-1.5;
-  @apply rounded-2xl border border-outline-variant/40 dark:border-white/10;
-  @apply bg-surface-container dark:bg-slate-800;
-  @apply shadow-xl shadow-black/10 dark:shadow-black/40;
-  @apply backdrop-blur-xl;
+  @apply rounded-2xl border border-primary;
+  @apply bg-surface-container;
 }
 
 @media (max-width: 479px) {
@@ -330,19 +328,19 @@ onBeforeUnmount(() => {
 
 .menu-section-label {
   @apply px-2.5 pt-1.5 pb-1 text-[10px] font-bold uppercase tracking-widest;
-  @apply text-on-surface-variant/60 dark:text-white/35;
+  @apply text-on-surface-variant/60;
 }
 
 .menu-item {
   @apply w-full flex items-center gap-2 px-2.5 py-2 rounded-xl;
-  @apply text-sm font-medium text-on-surface dark:text-slate-200;
-  @apply hover:bg-surface-container-high dark:hover:bg-slate-700/60;
+  @apply text-sm font-medium text-on-surface;
+  @apply hover:bg-surface-container-high;
   @apply transition-colors duration-150;
   @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50;
 }
 
 .menu-item--active {
-  @apply text-primary dark:text-primary-fixed-dim;
+  @apply text-primary;
 }
 
 .menu-item-label {
@@ -350,7 +348,7 @@ onBeforeUnmount(() => {
 }
 
 .menu-divider {
-  @apply my-1 mx-1 h-px bg-outline-variant/40 dark:bg-white/10;
+  @apply my-1 mx-1 h-px bg-primary;
 }
 
 /* Transitions */

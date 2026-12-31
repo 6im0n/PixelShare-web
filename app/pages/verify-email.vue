@@ -10,16 +10,7 @@ const api = useApi()
 const status = ref<'loading' | 'success' | 'error'>('loading')
 const message = ref('')
 
-const icon = computed(() => {
-  if (status.value === 'success') return 'check_circle'
-  if (status.value === 'error') return 'error'
-  return 'hourglass_empty'
-})
-const iconClass = computed(() => {
-  if (status.value === 'success') return 'text-emerald-500'
-  if (status.value === 'error') return 'text-red-500'
-  return 'text-primary'
-})
+const mood = computed(() => ({ loading: 'curious', success: 'happy', error: 'oops' } as const)[status.value])
 const title = computed(() => {
   if (status.value === 'success') return t('auth.verified')
   if (status.value === 'error') return t('auth.verifyFailed')
@@ -47,7 +38,7 @@ onMounted(async () => {
 <template>
   <UiCard>
     <div class="card-body">
-      <span class="material-symbols-outlined icon" :class="iconClass">{{ icon }}</span>
+      <UiMascot :mood="mood" />
       <h1 class="title">{{ title }}</h1>
       <p class="sub">{{ message || $t('auth.verifyingEmail') }}</p>
       <NuxtLink v-if="status !== 'loading'" to="/login" class="login-link">
@@ -59,8 +50,7 @@ onMounted(async () => {
 
 <style scoped>
 .card-body { @apply flex flex-col items-center gap-4 py-4 text-center; }
-.icon { font-size: 48px !important; }
 .title { @apply text-2xl font-extrabold font-headline; }
-.sub { @apply text-sm text-on-surface-variant dark:text-white/45 max-w-xs; }
+.sub { @apply text-sm text-on-surface-variant max-w-xs; }
 .login-link { @apply text-sm font-semibold text-primary hover:underline mt-2; }
 </style>

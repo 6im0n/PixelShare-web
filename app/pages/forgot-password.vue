@@ -87,11 +87,11 @@ async function handleSubmit() {
 
 .card-title {
   @apply text-2xl font-extrabold font-headline tracking-tight;
-  @apply text-on-surface dark:text-white;
+  @apply text-on-surface;
 }
 
 .card-subtitle {
-  @apply text-sm text-on-surface-variant dark:text-white/45;
+  @apply text-sm text-on-surface-variant;
 }
 
 .form { @apply flex flex-col gap-4; }
@@ -100,19 +100,19 @@ async function handleSubmit() {
 
 .sent-icon {
   font-size: 48px !important;
-  @apply text-emerald-500;
+  @apply text-on-surface;
 }
 
 .sent-text {
-  @apply text-sm text-on-surface-variant dark:text-white/45 max-w-xs leading-relaxed;
+  @apply text-sm text-on-surface-variant max-w-xs leading-relaxed;
 }
 
 .card-footer {
-  @apply text-center text-xs text-on-surface-variant/60 dark:text-white/35;
+  @apply text-center text-xs text-on-surface-variant/60;
 }
 
 .auth-link {
-  @apply text-primary dark:text-primary-fixed-dim font-semibold;
+  @apply text-primary font-semibold;
   @apply hover:underline transition-colors;
 }
 

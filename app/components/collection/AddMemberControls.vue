@@ -308,7 +308,7 @@ function chooseMode(next: Mode) {
 }
 
 .hint {
-  @apply text-xs text-on-surface-variant/80 dark:text-slate-400;
+  @apply text-xs text-on-surface-variant/80;
 }
 
 /* Model list */
@@ -318,47 +318,47 @@ function chooseMode(next: Mode) {
 
 .model-btn {
   @apply w-full flex items-center gap-3 px-2.5 py-2 rounded-2xl text-left;
-  @apply bg-surface-container-low/60 dark:bg-white/5;
-  @apply border border-outline-variant/15 dark:border-white/10;
-  @apply hover:bg-surface-container dark:hover:bg-white/10;
+  @apply bg-surface-container-low;
+  @apply border border-primary;
+  @apply hover:bg-surface-container;
   @apply transition-colors;
 }
 
 .model-avatar {
   @apply w-9 h-9 rounded-full flex items-center justify-center overflow-hidden flex-shrink-0;
-  @apply bg-primary-container/40 dark:bg-primary/30;
-  @apply text-on-primary-container dark:text-on-primary text-sm font-bold font-headline;
+  @apply bg-primary-container;
+  @apply text-on-primary-container text-sm font-bold font-headline;
 }
 .model-avatar img { @apply w-full h-full object-cover; }
 
 .model-text { @apply flex flex-col min-w-0 flex-1; }
 
 .model-name {
-  @apply text-sm font-semibold truncate text-on-surface dark:text-slate-100;
+  @apply text-sm font-semibold truncate text-on-surface;
 }
 
 .model-email {
-  @apply text-xs truncate text-on-surface-variant/80 dark:text-slate-400;
+  @apply text-xs truncate text-on-surface-variant/80;
 }
 
 .model-add {
-  @apply text-on-surface-variant/60 dark:text-slate-500;
+  @apply text-on-surface-variant/60;
   font-size: 18px !important;
 }
 
 .model-btn:hover .model-add {
-  @apply text-primary dark:text-primary-fixed-dim;
+  @apply text-primary;
 }
 
 .model-btn--pending {
-  @apply border-amber-300/40 dark:border-amber-500/30;
+  @apply border-primary;
 }
 .model-avatar--pending {
-  @apply bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400;
+  @apply bg-primary-container text-on-surface;
 }
 .pending-badge {
   @apply text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full flex-shrink-0;
-  @apply bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400;
+  @apply bg-primary-container text-on-surface;
 }
 
 /* Transitions */

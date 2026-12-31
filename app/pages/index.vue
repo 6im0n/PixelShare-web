@@ -57,9 +57,13 @@ if (import.meta.client) void refresh()
     </div>
   </header>
 
-  <div v-if="loading" class="empty-state">{{ $t('common.loading') }}</div>
+  <div v-if="loading" class="empty-state">
+    <UiMascot mood="curious" />
+    <p>{{ $t('common.loading') }}</p>
+  </div>
   <UiAlert v-else-if="error" variant="error">{{ error }}</UiAlert>
   <div v-else-if="!libraries.length" class="empty-state">
+    <UiMascot mood="sleepy" />
     <p class="empty-title">{{ $t('libraries.empty') }}</p>
     <NuxtLink v-if="isPhotographer" to="/collections/new" class="empty-link">{{ $t('libraries.createFirst') }}</NuxtLink>
   </div>
@@ -93,15 +97,17 @@ if (import.meta.client) void refresh()
 <style scoped>
 .page-header { @apply mb-6 flex flex-col gap-2; }
 .page-title { @apply text-2xl sm:text-4xl font-extrabold font-headline tracking-tight; }
-.page-desc { @apply text-sm sm:text-base text-on-surface-variant dark:text-slate-400; }
+.page-desc { @apply text-sm sm:text-base text-on-surface-variant; }
 
 .lib-card {
-  @apply block p-5 rounded-2xl border border-outline/20 bg-surface-container-low dark:bg-white/5;
-  @apply hover:border-primary/40 hover:bg-primary/5 transition-colors;
+  @apply block p-5 bg-surface-container-low hover:bg-surface-container;
+  border: var(--line) solid rgb(var(--c-primary));
+  border-left-width: 14px;
+  border-radius: 12px;
 }
 .lib-card-head { @apply flex items-start justify-between gap-2; }
 .lib-name { @apply text-lg font-semibold font-headline; }
-.lib-meta { @apply text-xs text-on-surface-variant dark:text-slate-400 mt-1; }
+.lib-meta { @apply text-xs text-on-surface-variant mt-1; }
 
 .lib-del-btn {
   @apply p-1.5 rounded-full text-on-surface-variant/70;
@@ -111,7 +117,7 @@ if (import.meta.client) void refresh()
 }
 .lib-del-btn:disabled { @apply opacity-50 cursor-not-allowed; }
 
-.empty-state { @apply py-12 text-center text-on-surface-variant dark:text-slate-400; }
+.empty-state { @apply flex flex-col items-center gap-2 py-12 text-center text-on-surface-variant; }
 .empty-title { @apply text-sm font-semibold; }
 .empty-link { @apply inline-block mt-2 text-sm font-semibold text-primary hover:underline; }
 </style>

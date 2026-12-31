@@ -18,7 +18,7 @@ PixelShare is a self-hosted service where photographers upload shooting sessions
 ```
 app/
   app.vue                      # Root Nuxt entry — wraps NuxtLayout + NuxtPage
-  assets/css/main.css          # Tailwind base + global utilities (glass, masonry)
+  assets/css/main.css          # Tailwind base + global utilities (window, masonry)
   components/
     layout/
       AppHeader.vue            # Top navigation bar
@@ -70,7 +70,7 @@ tailwind.config.js             # Design tokens, custom screens, font families
 | Framework | Nuxt 3 (SSR/SPA, file-based routing) |
 | State | Nuxt `useState` (shared across components without Pinia for simple state) |
 | Styling | Tailwind CSS v3 + Material Symbols Outlined icons + `@nuxt/icon` |
-| Fonts | Manrope (headline), Inter (body/label) via Google Fonts |
+| Fonts | Chalkboard SE / Comic Neue via Google Fonts |
 | State management | Pinia (`@pinia/nuxt`) — for heavier global stores (auth, etc.) |
 | Package manager | Bun |
 | Runtime config | `NUXT_PUBLIC_API_BASE` env var (default: `http://localhost:3001`) |
@@ -79,14 +79,13 @@ tailwind.config.js             # Design tokens, custom screens, font families
 
 ## Design Language
 
-**Apple-inspired, clean and minimal.** Every screen should feel effortless on both mobile and desktop.
+**Retro print / old software windows.** Three colours: mint `#baded2`, cream `#faf0e4`, ink `#052b20`. Red is reserved for errors and destructive actions.
 
-- Generous whitespace, soft shadows, rounded corners (`rounded-lg`, `rounded-xl`)
-- Glassmorphism surfaces: `.glass-panel`, `.etheric-glass` (defined in `main.css`)
-- Material Design 3 colour tokens mapped to Tailwind (see `tailwind.config.js`):
-  - `primary`, `surface`, `on-surface`, `surface-container-*`, `outline`, etc.
-- Typography: `font-headline` (Manrope, heavy weights) + `font-body` / `font-label` (Inter)
-- Dark mode via `darkMode: 'class'`; toggled by `useColorMode`; applied before hydration by `colorMode.client.ts`
+- Colours and textures are CSS variables in `app/assets/css/theme.css`; Tailwind tokens (`primary`, `surface`, `on-surface`, `surface-container-*`) point at them
+- Dark mode (`.dark`, toggled by `useColorMode`) swaps the variables, so palette tokens need no `dark:` variants
+- `.window` + `.window-bar` for sections, `.tex-avatar` for avatars (defined in `main.css`); `UiButton` for every button
+- 3px ink outlines, thick left edge, no shadows or gradients
+- Typography: Chalkboard SE, falling back to Comic Neue (Google Fonts), bold italic; `h1` and buttons are uppercase
 - Custom breakpoints: `xs:480px sm:640px md:768px lg:1024px xl:1280px 2xl:1536px 3xl:1920px`
 
 ---

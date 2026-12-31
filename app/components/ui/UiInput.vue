@@ -103,7 +103,7 @@ const inputType = computed(() => {
 
 .field-label {
   @apply text-xs font-semibold tracking-wide;
-  @apply text-on-surface dark:text-white/70;
+  @apply text-on-surface;
 }
 
 /* ── Input wrapper ──────────────────────────────────────── */
@@ -114,25 +114,21 @@ const inputType = computed(() => {
 /* ── Leading icon ───────────────────────────────────────── */
 .input-icon {
   @apply absolute left-3.5 pointer-events-none;
-  @apply text-on-surface-variant/40 dark:text-white/25;
+  @apply text-on-surface-variant/60;
   font-size: 17px !important;
 }
 
 /* ── Native input ───────────────────────────────────────── */
 .input {
   @apply w-full py-3 rounded-xl text-sm;
-  @apply font-body text-on-surface dark:text-white;
+  @apply font-body text-on-surface;
   @apply outline-none transition-all duration-200;
   /* default (no leading icon, no toggle) */
   @apply px-4;
-  background: rgba(0, 0, 0, 0.04);
-  border: 1px solid rgba(0, 0, 0, 0.10);
+  background: rgb(var(--c-surface-low));
+  border: 2px solid rgb(var(--c-primary));
 }
 
-.dark .input {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.10);
-}
 
 .input.input--has-icon {
   @apply pl-10;
@@ -143,20 +139,13 @@ const inputType = computed(() => {
 }
 
 .input::placeholder {
-  @apply text-on-surface-variant/35 dark:text-white/20;
+  @apply text-on-surface-variant/60;
 }
 
 .input:focus {
-  border-color: #0058bc;
-  box-shadow: 0 0 0 3px rgba(0, 88, 188, 0.15);
-  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 0 3px rgb(var(--c-primary) / 0.3);
 }
 
-.dark .input:focus {
-  border-color: rgba(173, 198, 255, 0.7);
-  box-shadow: 0 0 0 3px rgba(0, 88, 188, 0.25);
-  background: rgba(255, 255, 255, 0.08);
-}
 
 /* Error state */
 .input-wrap--error .input {
@@ -171,8 +160,8 @@ const inputType = computed(() => {
 /* ── Password toggle ────────────────────────────────────── */
 .pass-toggle {
   @apply absolute right-3.5;
-  @apply text-on-surface-variant/40 dark:text-white/25;
-  @apply hover:text-on-surface-variant dark:hover:text-white/60;
+  @apply text-on-surface-variant/60;
+  @apply hover:text-on-surface-variant;
   @apply transition-colors duration-150;
 }
 

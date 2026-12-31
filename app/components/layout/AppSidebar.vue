@@ -20,7 +20,7 @@ const { isPhotographer } = useRole()
   </Transition>
 
   <!-- Sidebar panel -->
-  <aside class="sidebar" :class="sidebarOpen ? 'sidebar--open' : ''">
+  <aside class="sidebar" :class="sidebarOpen ? 'sidebar--open' : 'sidebar--closed'">
     <!-- Collapse button -->
     <button
       class="collapse-btn"
@@ -76,10 +76,9 @@ const { isPhotographer } = useRole()
 
     <!-- ── Photographer: New collection button at the bottom ── -->
     <div v-if="isPhotographer" class="sidebar-footer">
-      <NuxtLink to="/collections/new" class="new-collection-btn">
-        <span class="material-symbols-outlined" style="font-size:18px">add_circle</span>
+      <UiButton variant="primary" icon="add_circle" full @click="navigateTo('/collections/new')">
         {{ $t('layout.newCollection') }}
-      </NuxtLink>
+      </UiButton>
     </div>
   </aside>
 </template>
@@ -92,27 +91,23 @@ const { isPhotographer } = useRole()
 
 /* Sidebar */
 .sidebar {
-  @apply fixed left-0 top-0 h-full w-64 z-40;
-  @apply bg-slate-100/60 dark:bg-slate-900/70 backdrop-blur-2xl;
-  @apply border-r border-outline-variant/10 dark:border-white/5;
-  @apply flex flex-col;
-  @apply transition-all duration-300 ease-in-out;
-  @apply -translate-x-full;
+  @apply fixed left-0 top-0 h-full w-64 z-40 bg-surface-container-low flex flex-col;
+  @apply transition-transform duration-300 ease-in-out -translate-x-full;
+  border-right: var(--line) solid rgb(var(--c-primary));
 }
 
 .sidebar--open {
   @apply translate-x-0;
 }
 
+/* The collapse button overhangs the panel, so hide it with the panel */
+.sidebar--closed { visibility: hidden; transition: transform 0.3s ease-in-out, visibility 0s 0.3s; }
+
 /* Collapse button */
 .collapse-btn {
-  @apply absolute -right-3.5 top-14 sm:top-20 w-7 h-7;
-  @apply bg-white dark:bg-slate-800;
-  @apply border border-outline-variant/30 dark:border-white/10;
-  @apply rounded-full flex items-center justify-center;
-  @apply shadow-sm hover:bg-surface-container dark:hover:bg-slate-700;
-  @apply transition-colors z-10;
-  @apply text-on-surface-variant dark:text-slate-400;
+  @apply absolute -right-3.5 top-16 sm:top-20 w-7 h-7 z-10;
+  @apply bg-surface-container-low rounded-full flex items-center justify-center;
+  @apply border border-primary hover:bg-surface-container;
 }
 
 /* Body */
@@ -138,12 +133,12 @@ const { isPhotographer } = useRole()
 }
 
 .library-name {
-  @apply text-base font-black text-on-surface dark:text-slate-100;
-  @apply font-headline leading-tight truncate;
+  @apply text-base font-black text-on-surface;
+  @apply font-headline leading-normal truncate;
 }
 
 .library-by {
-  @apply text-[11px] text-on-surface-variant dark:text-slate-400 truncate;
+  @apply text-[11px] text-on-surface-variant truncate;
 }
 
 /* Navigation */
@@ -158,27 +153,18 @@ const { isPhotographer } = useRole()
 }
 
 .nav-item--active {
-  @apply text-primary bg-white/80 dark:bg-slate-800/80 shadow-sm;
+  @apply bg-primary text-on-primary;
 }
 
 .nav-item--plain {
-  @apply text-on-surface-variant dark:text-slate-400;
+  @apply text-on-surface-variant;
   @apply hover:translate-x-1;
 }
 
 /* Footer */
 .sidebar-footer {
-  @apply p-4 border-t border-outline-variant/10 dark:border-white/5;
-}
-
-.new-collection-btn {
-  @apply w-full flex items-center justify-center gap-2;
-  @apply px-4 py-3 rounded-xl;
-  @apply font-headline font-semibold text-sm;
-  @apply bg-primary/10 dark:bg-primary/15 text-primary;
-  @apply border border-primary/20 dark:border-primary/30;
-  @apply hover:bg-primary/15 dark:hover:bg-primary/25;
-  @apply transition-colors duration-200;
+  @apply p-4;
+  border-top: var(--line) solid rgb(var(--c-primary));
 }
 
 /* Transitions */

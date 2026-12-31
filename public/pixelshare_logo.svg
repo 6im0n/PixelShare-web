@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img">
+  <title>PixelShare</title>
+  <clipPath id="p"><rect x="27" y="19" width="66" height="64" rx="3"/></clipPath>
+  <g transform="rotate(-6 60 60)">
+    <rect x="17" y="9" width="86" height="102" rx="9" fill="#faf0e4" stroke="#052b20" stroke-width="6"/>
+    <g clip-path="url(#p)"><rect x="27" y="19" width="66" height="64" fill="#baded2"/>
+      <path d="M34 96A15 15 0 0 1 32 60A14 14 0 0 1 45 43A17.500 17.500 0 0 1 76 42A15 15 0 0 1 89 60A15 15 0 0 1 92 96Z" fill="#faf0e4" stroke="#052b20" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M45 62q5.500-8 11 0M65 62q5.500-8 11 0M55 69q5.500 6.500 11 0" fill="none" stroke="#052b20" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <rect x="27" y="19" width="66" height="64" rx="3" fill="none" stroke="#052b20" stroke-width="5"/>
+    <path d="M44 97H76" stroke="#052b20" stroke-width="6" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -21,17 +21,8 @@ const { locale, locales, setLocale } = useI18n()
 </template>
 
 <style scoped>
-.locale-group {
-  @apply inline-flex items-center gap-0.5 p-0.5 rounded-full;
-  @apply bg-black/5 dark:bg-white/10;
-}
-
-.locale-btn {
-  @apply px-2.5 py-1 rounded-full text-xs font-bold transition-colors;
-  @apply text-on-surface-variant dark:text-white/50;
-}
-
-.locale-btn--active {
-  @apply bg-white dark:bg-white/20 text-primary dark:text-white shadow-sm;
-}
+.locale-group { @apply inline-flex overflow-hidden rounded-lg border border-primary bg-surface-container-low; }
+.locale-btn { @apply px-2.5 py-1 text-xs font-bold hover:bg-primary-container; }
+.locale-btn--active { @apply bg-primary text-on-primary hover:bg-primary; }
+.locale-btn:focus-visible { outline: 2px dashed currentColor; outline-offset: -4px; }
 </style>

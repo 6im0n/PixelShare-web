@@ -53,23 +53,21 @@ const defaultIcon: Record<string, string> = {
 
 /* ── Success ────────────────────────────────────────────── */
 .alert--success {
-  @apply text-emerald-700 dark:text-emerald-400;
-  @apply bg-emerald-50 dark:bg-emerald-900/20;
-  @apply border border-emerald-200 dark:border-emerald-800/50;
+  @apply text-on-surface;
+  @apply bg-primary-container;
+  @apply border border-primary;
 }
 
 /* ── Warning ────────────────────────────────────────────── */
 .alert--warning {
-  @apply text-amber-700 dark:text-amber-400;
-  @apply bg-amber-50 dark:bg-amber-900/20;
-  @apply border border-amber-200 dark:border-amber-800/50;
+  @apply text-on-surface;
+  @apply bg-primary-container;
+  @apply border border-primary;
 }
 
 /* ── Info ───────────────────────────────────────────────── */
 .alert--info {
-  @apply text-blue-700 dark:text-blue-400;
-  @apply bg-blue-50 dark:bg-blue-900/20;
-  @apply border border-blue-200 dark:border-blue-800/50;
+  @apply text-on-surface bg-primary-container border border-primary;
 }
 
 /* Icon baseline alignment */

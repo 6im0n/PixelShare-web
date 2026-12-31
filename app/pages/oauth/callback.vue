@@ -45,5 +45,5 @@ onMounted(async () => {
 <style scoped>
 .card-header { @apply flex flex-col gap-1; }
 .card-title { @apply text-2xl font-extrabold font-headline tracking-tight; }
-.card-subtitle { @apply text-sm text-on-surface-variant dark:text-white/45; }
+.card-subtitle { @apply text-sm text-on-surface-variant; }
 </style>

@@ -43,27 +43,20 @@ const ICON: Record<SubmissionStatus, string> = {
 
 /* Submitted — primary */
 .badge--submitted {
-  @apply text-primary border-primary/25;
-  background-color: rgba(0, 88, 188, 0.08);
-}
-.dark .badge--submitted {
-  background-color: rgba(0, 88, 188, 0.20);
+  @apply text-primary border-primary;
+  background-color: rgb(var(--c-primary) / 0.1);
 }
 
 /* In progress — tertiary (warm orange) */
 .badge--in-progress {
   @apply text-tertiary border-tertiary/25;
-  background-color: rgba(158, 61, 0, 0.08);
-}
-.dark .badge--in-progress {
-  @apply text-tertiary-fixed-dim border-tertiary-fixed-dim/30;
-  background-color: rgba(255, 181, 149, 0.10);
+  background-color: rgb(var(--c-primary) / 0.1);
 }
 
 /* Not started — neutral outline */
 .badge--not-started {
-  @apply text-on-surface-variant dark:text-slate-400;
-  @apply border-outline-variant/40 dark:border-white/10;
-  @apply bg-surface-container-low dark:bg-slate-800/60;
+  @apply text-on-surface-variant;
+  @apply border-primary;
+  @apply bg-surface-container-low;
 }
 </style>
