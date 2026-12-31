@@ -15,6 +15,7 @@ const refreshTokenCookie = useCookie('auth.refresh-token', {
   maxAge: 2592000,
 })
 const error = ref<string | null>(null)
+const needsInvitation = ref(false)
 
 onMounted(async () => {
   const frag = window.location.hash.replace(/^#/, '')
@@ -22,6 +23,7 @@ onMounted(async () => {
   const code = params.get('error')
   if (code) {
     const key = `auth.oauthErrors.${code}`
+    needsInvitation.value = code === 'invite_required' || code === 'invite_invalid'
     error.value = te(key) ? t(key) : t('auth.oauthErrors.failed')
     return
   }
@@ -44,7 +46,8 @@ onMounted(async () => {
       <UiMascot mood="oops" />
       <h1 class="card-title">{{ $t('auth.oauthFailedTitle') }}</h1>
       <p class="card-subtitle">{{ error }}</p>
-      <UiButton variant="primary" size="lg" full @click="navigateTo('/login')">{{ $t('auth.backToSignIn') }}</UiButton>
+      <UiButton v-if="needsInvitation" variant="primary" size="lg" full @click="navigateTo('/register')">{{ $t('auth.enterInvitation') }}</UiButton>
+      <UiButton :variant="needsInvitation ? 'secondary' : 'primary'" size="lg" full @click="navigateTo('/login')">{{ $t('auth.backToSignIn') }}</UiButton>
     </div>
     <div v-else class="card-header">
       <h1 class="card-title">{{ $t('auth.signingYouIn') }}</h1>

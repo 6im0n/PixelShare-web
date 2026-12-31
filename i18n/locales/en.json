@@ -101,12 +101,14 @@
     "oauthFailedTitle": "Google sign-in didn't work",
     "oauthErrors": {
       "account_exists": "You already have an account with this email. Sign in with your password.",
-      "invite_required": "You need an invitation to create an account. Open the link in your invitation email first.",
+      "invite_required": "You need an invitation to create an account. Enter the code from your invitation email.",
       "invite_invalid": "This invitation is invalid, expired, or was sent to another email address. Ask for a new one.",
       "cancelled": "Google sign-in was cancelled.",
       "expired": "Sign-in took too long. Please try again.",
-      "failed": "Something went wrong with Google. Please try again."
-    }
+      "failed": "Something went wrong with Google. Please try again.",
+      "too_many": "Too many attempts. Please wait a minute and try again."
+    },
+    "enterInvitation": "Enter invitation code"
   },
   "setup": {
     "failed": "Setup failed.",
