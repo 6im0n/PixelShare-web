@@ -66,25 +66,25 @@ function toggleReady() {
 <style scoped>
 .row {
   @apply flex items-center gap-3 sm:gap-4 px-3 py-2.5 rounded-2xl;
-  @apply bg-surface-container-low/70 dark:bg-white/5;
-  @apply border border-outline-variant/20 dark:border-white/10;
+  @apply bg-surface-container-low;
+  @apply border border-primary;
   @apply transition-colors;
 }
 
 .row:hover {
-  @apply bg-surface-container/80 dark:bg-white/10;
+  @apply bg-surface-container;
 }
 
 /* Avatar */
 .avatar {
   @apply relative w-10 h-10 rounded-full overflow-hidden flex-shrink-0;
-  @apply bg-primary-container/40 dark:bg-primary/30;
+  @apply bg-primary-container;
   @apply flex items-center justify-center;
 }
 .avatar-img      { @apply w-full h-full object-cover; }
 .avatar-initials {
   @apply text-sm font-headline font-bold;
-  @apply text-on-primary-container dark:text-on-primary;
+  @apply text-on-primary-container;
 }
 
 /* Identity */
@@ -92,35 +92,34 @@ function toggleReady() {
 
 .name {
   @apply text-sm font-semibold truncate;
-  @apply text-on-surface dark:text-slate-100;
+  @apply text-on-surface;
 }
 
 .meta {
   @apply text-xs truncate;
-  @apply text-on-surface-variant/80 dark:text-slate-400;
+  @apply text-on-surface-variant/80;
 }
 
 /* Toggle */
 .ready {
   @apply hidden sm:flex items-center gap-2 px-1 py-1 rounded-full;
   @apply text-xs font-semibold select-none cursor-pointer;
-  @apply text-on-surface-variant dark:text-slate-400;
+  @apply text-on-surface-variant;
   @apply transition-colors;
 }
 
 .ready-track {
   @apply relative w-9 h-5 rounded-full transition-colors;
-  background-color: rgba(0, 0, 0, 0.12);
+  background-color: rgb(var(--c-primary) / 0.25);
 }
-.dark .ready-track { background-color: rgba(255, 255, 255, 0.15); }
 
 .ready-thumb {
-  @apply absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white transition-all;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  @apply absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-surface-container-low transition-all;
+  
 }
 
-.ready--on { @apply text-emerald-700 dark:text-emerald-400; }
-.ready--on .ready-track { background-color: #10b981; }
+.ready--on { @apply text-on-surface; }
+.ready--on .ready-track { background-color: rgb(var(--c-primary)); }
 .ready--on .ready-thumb { transform: translateX(16px); }
 
 .ready-label { @apply hidden md:inline; }

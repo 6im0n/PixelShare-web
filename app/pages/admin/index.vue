@@ -156,7 +156,7 @@ function fmt(iso: string | null | undefined) {
 }
 function initials(name: string, email: string) {
   const src = name || email
-  return src.split(/\s+/).slice(0, 2).map(p => p[0]?.toUpperCase() ?? '').join('')
+  return src.split(/\s+/).filter(p => /^[\p{L}\p{N}]/u.test(p)).slice(0, 2).map(p => p[0]!.toUpperCase()).join('')
 }
 </script>
 
@@ -180,17 +180,17 @@ function initials(name: string, email: string) {
 
     <template v-else>
       <!-- Models section -->
-      <section class="section">
-        <h2 class="section-title">
+      <section class="window">
+        <h2 class="window-bar">
           <span class="material-symbols-outlined" style="font-size:18px">person</span>
           My models ({{ clients.length }})
         </h2>
 
-        <div v-if="clients.length === 0" class="hint">No models yet.</div>
+        <div v-if="clients.length === 0" class="hint pad">No models yet.</div>
 
         <ul class="user-list">
           <li v-for="u in clients" :key="u.id" class="user-row" @click="openDetail(u)">
-            <span class="avatar">{{ initials(u.name, u.email) }}</span>
+            <span class="avatar tex-avatar"><b>{{ initials(u.name, u.email) }}</b></span>
             <div class="user-info">
               <span class="user-name">{{ u.name }}</span>
               <span class="user-email">{{ u.email }}</span>
@@ -201,30 +201,35 @@ function initials(name: string, email: string) {
               </span>
               <span class="meta-date">Joined {{ fmt(u.createdAt) }}</span>
             </div>
-            <button
-              class="delete-btn"
+            <UiButton
+              variant="danger"
+              size="sm"
+              icon="delete"
+              icon-only
               title="Delete account"
+              :aria-label="`Delete ${u.name}`"
               @click.stop="deleteTarget = u"
-            >
-              <span class="material-symbols-outlined" style="font-size:18px">delete</span>
-            </button>
+            />
           </li>
         </ul>
       </section>
 
       <!-- Pending invitations section -->
-      <section class="section">
-        <h2 class="section-title">
+      <section class="window">
+        <h2 class="window-bar">
           <span class="material-symbols-outlined" style="font-size:18px">mail</span>
           Pending invitations ({{ pendingInvitations.length }})
         </h2>
 
-        <div v-if="invitationsLoading" class="hint">Loading…</div>
-        <div v-else-if="pendingInvitations.length === 0" class="hint">No pending invitations.</div>
+        <div v-if="invitationsLoading" class="hint pad">Loading…</div>
+        <div v-else-if="pendingInvitations.length === 0" class="empty">
+          <p>No pending invitations.</p>
+          <UiMascot mood="sleepy" :size="110" class="mr-2 sm:mr-8" />
+        </div>
 
         <ul v-else class="user-list">
           <li v-for="inv in pendingInvitations" :key="inv.id" class="user-row user-row--staff">
-            <span class="avatar avatar--pending">{{ initials(inv.name, inv.email) }}</span>
+            <span class="avatar avatar--pending tex-avatar"><b>{{ initials(inv.name, inv.email) }}</b></span>
             <div class="user-info">
               <span class="user-name">{{ inv.name }}</span>
               <span class="user-email">{{ inv.email }}</span>
@@ -260,14 +265,14 @@ function initials(name: string, email: string) {
       </section>
 
       <!-- Staff section -->
-      <section class="section">
-        <h2 class="section-title">
+      <section class="window">
+        <h2 class="window-bar">
           <span class="material-symbols-outlined" style="font-size:18px">admin_panel_settings</span>
           Staff ({{ staff.length }})
         </h2>
         <ul class="user-list">
           <li v-for="u in staff" :key="u.id" class="user-row user-row--staff">
-            <span class="avatar avatar--staff">{{ initials(u.name, u.email) }}</span>
+            <span class="avatar avatar--staff tex-avatar"><b>{{ initials(u.name, u.email) }}</b></span>
             <div class="user-info">
               <span class="user-name">{{ u.name }}</span>
               <span class="user-email">{{ u.email }}</span>
@@ -289,7 +294,7 @@ function initials(name: string, email: string) {
             <span class="material-symbols-outlined">close</span>
           </button>
 
-          <div class="drawer-avatar">{{ initials(selected.name, selected.email) }}</div>
+          <div class="drawer-avatar tex-avatar"><b>{{ initials(selected.name, selected.email) }}</b></div>
           <h2 class="drawer-name">{{ selected.name }}</h2>
           <p class="drawer-email">{{ selected.email }}</p>
 
@@ -314,7 +319,7 @@ function initials(name: string, email: string) {
             <div v-else-if="!selected.sharedLibraries?.length" class="hint">No libraries shared.</div>
             <ul v-else class="lib-list">
               <li v-for="lib in selected.sharedLibraries" :key="lib.id" class="lib-item">
-                <span class="material-symbols-outlined" style="font-size:16px;color:var(--color-primary)">photo_library</span>
+                <span class="material-symbols-outlined" style="font-size:16px;color:inherit">photo_library</span>
                 <div>
                   <p class="lib-name">{{ lib.name }}</p>
                   <p class="lib-date">Granted {{ fmt(lib.grantedAt) }}</p>
@@ -424,43 +429,40 @@ function initials(name: string, email: string) {
 
 .page-title {
   @apply text-2xl sm:text-3xl font-headline font-extrabold tracking-tight;
-  @apply text-on-surface dark:text-white;
+  @apply text-on-surface;
 }
 
 .page-sub {
-  @apply text-sm text-on-surface-variant dark:text-white/50 mt-0.5;
-}
-
-.section { @apply flex flex-col gap-3; }
-
-.section-title {
-  @apply flex items-center gap-2 text-base font-headline font-bold;
-  @apply text-on-surface dark:text-white;
+  @apply text-sm text-on-surface-variant mt-0.5;
 }
 
 .hint {
-  @apply text-sm text-on-surface-variant dark:text-white/40;
+  @apply text-sm text-on-surface-variant;
 }
+
+.pad { @apply px-5 py-6; }
+
+.empty { @apply flex items-center justify-between gap-4 px-5 bg-surface; min-height: 116px; }
 
 /* User list */
-.user-list { @apply flex flex-col gap-2; }
+.user-list {
+  @apply flex flex-col;
+}
 
 .user-row {
-  @apply flex items-center gap-3 px-4 py-3 rounded-2xl cursor-pointer;
-  @apply bg-surface-container-low/60 dark:bg-white/5;
-  @apply border border-outline-variant/15 dark:border-white/10;
-  @apply hover:bg-surface-container dark:hover:bg-white/10 transition-colors;
+  @apply flex items-center gap-4 px-4 sm:px-5 py-3.5 cursor-pointer hover:bg-surface-container;
 }
+
+.user-row + .user-row { border-top: var(--line) solid rgb(var(--c-primary)); }
 
 .user-row--staff { @apply cursor-default; }
 
 .avatar {
-  @apply w-9 h-9 rounded-full flex-shrink-0 flex items-center justify-center;
-  @apply bg-primary/15 text-primary font-bold text-sm font-headline;
+  @apply w-[52px] h-[52px] text-sm;
 }
 
 .avatar--staff {
-  @apply bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400;
+  --tex: var(--tex-dots);
 }
 
 .user-info {
@@ -468,11 +470,11 @@ function initials(name: string, email: string) {
 }
 
 .user-name {
-  @apply text-sm font-semibold truncate text-on-surface dark:text-white;
+  @apply text-base truncate;
 }
 
 .user-email {
-  @apply text-xs truncate text-on-surface-variant dark:text-white/45;
+  @apply text-sm truncate;
 }
 
 .user-meta {
@@ -480,32 +482,34 @@ function initials(name: string, email: string) {
 }
 
 .meta-chip {
-  @apply text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full;
+  @apply inline-block text-xs font-bold uppercase tracking-wide px-2.5 py-0.5 border border-primary;
+  border-radius: 6px;
+  transform: skewX(-4deg);
 }
 
 .meta-chip--ok {
-  @apply bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400;
+  @apply bg-primary text-on-primary;
 }
 
 .meta-chip--warn {
-  @apply bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400;
+  @apply border-dashed;
 }
 
 .meta-chip--role {
-  @apply bg-primary/10 dark:bg-primary/20 text-primary dark:text-primary-fixed-dim;
+  @apply bg-primary-container;
 }
 
 .meta-chip--pending {
-  @apply bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400;
+  @apply border-dashed;
 }
 
 .avatar--pending {
-  @apply bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400;
+  --tex: var(--tex-lines);
 }
 
 .invitation-code {
   @apply text-[11px] font-mono font-bold tracking-wider px-2 py-0.5 rounded;
-  @apply bg-black/5 dark:bg-white/10 text-on-surface dark:text-white/80;
+  @apply bg-primary/10 text-on-surface;
 }
 
 .invitation-actions {
@@ -525,52 +529,45 @@ function initials(name: string, email: string) {
 }
 
 .invite-hint {
-  @apply text-xs text-on-surface-variant/70 dark:text-white/35 -mt-2;
+  @apply text-xs text-on-surface-variant/70 -mt-2;
 }
 
 .meta-date {
-  @apply text-xs text-on-surface-variant dark:text-white/35;
-}
-
-.delete-btn {
-  @apply p-1.5 rounded-lg flex-shrink-0;
-  @apply text-on-surface-variant/40 hover:text-red-500 dark:hover:text-red-400;
-  @apply hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors;
+  @apply text-sm;
 }
 
 /* Drawer */
 .drawer-backdrop {
   @apply fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:justify-end;
-  background: rgba(8, 13, 30, 0.4);
-  backdrop-filter: blur(6px);
+  background: rgb(5 43 32 / 0.55);
 }
 
 .drawer {
-  @apply w-full sm:w-96 h-[85vh] sm:h-full flex flex-col gap-5 p-6 overflow-y-auto;
-  @apply rounded-t-3xl sm:rounded-none sm:rounded-l-3xl;
-  @apply bg-white dark:bg-slate-900;
-  @apply border border-outline-variant/15 dark:border-white/10;
+  @apply w-full sm:w-96 h-[85vh] sm:h-full flex flex-col gap-5 p-6 overflow-y-auto bg-surface-container-low;
+  border: var(--line) solid rgb(var(--c-primary));
+  border-left-width: 14px;
+  border-radius: 12px 12px 0 0;
 }
 
 .drawer--sm {
-  @apply sm:w-[420px] sm:h-auto sm:max-h-[80vh] sm:rounded-3xl sm:m-auto;
+  @apply sm:w-[440px] sm:h-auto sm:max-h-[80vh] sm:m-auto;
+  border-radius: 12px;
 }
 
 .drawer-close {
-  @apply self-end p-1.5 rounded-lg text-on-surface-variant hover:bg-black/5 dark:hover:bg-white/10;
+  @apply self-end p-1.5 rounded-lg text-on-surface-variant hover:bg-primary/10;
 }
 
 .drawer-avatar {
-  @apply w-16 h-16 rounded-full flex items-center justify-center mx-auto;
-  @apply bg-primary/15 text-primary font-bold text-2xl font-headline;
+  @apply w-20 h-20 text-xl mx-auto;
 }
 
 .drawer-name {
-  @apply text-xl font-headline font-bold text-center text-on-surface dark:text-white;
+  @apply text-xl font-headline font-bold text-center text-on-surface;
 }
 
 .drawer-email {
-  @apply text-sm text-center text-on-surface-variant dark:text-white/50 -mt-3;
+  @apply text-sm text-center text-on-surface-variant -mt-3;
 }
 
 .drawer-dl {
@@ -578,32 +575,31 @@ function initials(name: string, email: string) {
 }
 
 .drawer-dl dt {
-  @apply text-on-surface-variant dark:text-white/40 font-medium;
+  @apply text-on-surface-variant font-medium;
 }
 
 .drawer-dl dd {
-  @apply text-on-surface dark:text-white;
+  @apply text-on-surface;
 }
 
 .drawer-section { @apply flex flex-col gap-2; }
 
 .drawer-sub {
-  @apply text-sm font-semibold text-on-surface dark:text-white;
+  @apply text-sm font-semibold text-on-surface;
 }
 
 .lib-list { @apply flex flex-col gap-1.5; }
 
 .lib-item {
-  @apply flex items-start gap-2 px-3 py-2 rounded-xl;
-  @apply bg-surface-container-low/60 dark:bg-white/5;
+  @apply flex items-start gap-2 px-3 py-2 rounded-lg border border-primary;
 }
 
 .lib-name {
-  @apply text-sm font-medium text-on-surface dark:text-white;
+  @apply text-sm font-medium text-on-surface;
 }
 
 .lib-date {
-  @apply text-xs text-on-surface-variant dark:text-white/40;
+  @apply text-xs text-on-surface-variant;
 }
 
 .confirm-actions {

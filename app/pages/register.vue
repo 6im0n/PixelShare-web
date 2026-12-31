@@ -291,16 +291,16 @@ function handleGoogle() {
 
 .card-title {
   @apply text-2xl font-extrabold font-headline tracking-tight;
-  @apply text-on-surface dark:text-white;
+  @apply text-on-surface;
 }
 
 .card-subtitle {
-  @apply text-sm text-on-surface-variant dark:text-white/45;
+  @apply text-sm text-on-surface-variant;
 }
 
 .code-chip {
   @apply inline-flex items-center gap-1.5 px-2.5 py-1 mt-1 self-start rounded-full;
-  @apply bg-primary/10 dark:bg-primary/20 text-primary dark:text-primary-fixed-dim;
+  @apply bg-primary/10 text-primary;
   @apply text-[11px] font-semibold;
 }
 .code-chip-label {
@@ -312,12 +312,12 @@ function handleGoogle() {
 
 .code-form {
   @apply flex flex-col gap-2 p-4 rounded-2xl;
-  @apply bg-surface-container-low/60 dark:bg-white/5;
-  @apply border border-outline-variant/20 dark:border-white/10;
+  @apply bg-surface-container-low;
+  @apply border border-primary;
 }
 .code-form-label {
   @apply text-xs font-semibold uppercase tracking-wider;
-  @apply text-on-surface dark:text-white/70;
+  @apply text-on-surface;
 }
 .code-form-row {
   @apply flex flex-col sm:flex-row gap-2 w-full;
@@ -325,30 +325,21 @@ function handleGoogle() {
 .code-input {
   @apply w-full sm:flex-1 sm:min-w-0 px-4 py-3 rounded-xl text-base outline-none;
   @apply font-mono font-bold tracking-[0.22em] uppercase text-center;
-  @apply text-on-surface dark:text-white;
-  background: rgba(0, 0, 0, 0.04);
-  border: 1px solid rgba(0, 0, 0, 0.10);
+  @apply text-on-surface;
+  background: rgb(var(--c-surface-low));
+  border: 2px solid rgb(var(--c-primary));
 }
 .code-form-row :deep(button) {
   @apply w-full sm:w-auto sm:flex-shrink-0;
 }
-.dark .code-input {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.10);
-}
 .code-input::placeholder {
-  @apply text-on-surface-variant/35 dark:text-white/20;
+  @apply text-on-surface-variant/60;
 }
 .code-input:focus {
-  border-color: #0058bc;
-  box-shadow: 0 0 0 3px rgba(0, 88, 188, 0.15);
-}
-.dark .code-input:focus {
-  border-color: rgba(173, 198, 255, 0.7);
-  box-shadow: 0 0 0 3px rgba(0, 88, 188, 0.25);
+  box-shadow: 0 0 0 3px rgb(var(--c-primary) / 0.3);
 }
 .code-form-hint {
-  @apply text-[11px] text-on-surface-variant/70 dark:text-white/35;
+  @apply text-[11px] text-on-surface-variant/70;
 }
 
 .form { @apply flex flex-col gap-4; }
@@ -372,25 +363,25 @@ function handleGoogle() {
 }
 
 .terms-note {
-  @apply text-[11px] text-center text-on-surface-variant/45 dark:text-white/25 leading-relaxed;
+  @apply text-[11px] text-center text-on-surface-variant/60 leading-relaxed;
 }
 
 .terms-link {
-  @apply text-on-surface-variant/65 dark:text-white/40 underline;
-  @apply hover:text-primary dark:hover:text-primary-fixed-dim transition-colors;
+  @apply text-on-surface-variant/65 underline;
+  @apply hover:text-primary transition-colors;
 }
 
 .card-footer {
-  @apply text-center text-xs text-on-surface-variant/60 dark:text-white/35;
+  @apply text-center text-xs text-on-surface-variant/60;
 }
 
 .auth-link {
-  @apply text-primary dark:text-primary-fixed-dim font-semibold;
+  @apply text-primary font-semibold;
   @apply hover:underline transition-colors;
 }
 
 .lookup-loading {
-  @apply flex items-center gap-2 text-sm text-on-surface-variant dark:text-white/55;
+  @apply flex items-center gap-2 text-sm text-on-surface-variant;
 }
 .lookup-spin {
   font-size: 18px !important;

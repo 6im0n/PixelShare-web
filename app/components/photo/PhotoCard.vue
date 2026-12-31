@@ -94,7 +94,7 @@ function handleSetStars(stars: number) {
 
       <!-- Mutual badge -->
       <div v-if="isMutual" class="mutual-badge">
-        <span class="material-symbols-outlined filled-icon text-white" style="font-size:14px">verified</span>
+        <span class="material-symbols-outlined filled-icon" style="font-size:14px">verified</span>
       </div>
 
       <!-- Delete button (photographer/admin only) -->
@@ -149,30 +149,31 @@ function handleSetStars(stars: number) {
 <style scoped>
 /* ── Card ──────────────────────────────────────────────────── */
 .card {
+  border: var(--line) solid rgb(var(--c-primary));
   @apply relative overflow-hidden rounded-xl cursor-pointer;
-  @apply bg-surface-container-lowest dark:bg-slate-800;
+  @apply bg-surface-container-lowest;
   @apply transition-all duration-300;
 }
 
 .card--mutual {
-  @apply ring-2 ring-amber-400 ring-offset-2 dark:ring-offset-slate-900;
+  @apply ring-2 ring-primary ring-offset-2 ring-offset-surface;
 }
 
 .card--unread {
-  @apply ring-2 ring-emerald-400 ring-offset-2 dark:ring-offset-slate-900;
+  @apply ring-2 ring-primary ring-offset-2 ring-offset-surface;
 }
 
 /* Unread takes priority over mutual visually — if both, mutual wins */
 .card--mutual.card--unread {
-  @apply ring-amber-400;
+  @apply ring-primary;
 }
 
 /* New badge */
 .new-badge {
   @apply absolute bottom-3 right-3;
   @apply flex items-center gap-1;
-  @apply bg-emerald-500 text-white text-[9px] font-bold uppercase tracking-wide;
-  @apply px-2 py-1 rounded-full shadow-lg;
+  @apply bg-primary-container text-on-surface border border-primary text-[9px] font-bold uppercase tracking-wide;
+  @apply px-2 py-1 rounded-full;
 }
 
 /* Lift effect only on real pointer devices — disabled on touch/mobile */
@@ -235,7 +236,7 @@ function handleSetStars(stars: number) {
 }
 
 .mutual-badge {
-  @apply absolute top-3 right-3 bg-amber-400 rounded-full p-1.5 shadow-lg;
+  @apply absolute top-3 right-3 bg-primary text-on-primary rounded-full p-1.5 leading-none;
 }
 
 .photo-del-btn {
@@ -262,7 +263,7 @@ function handleSetStars(stars: number) {
 
 .filename-mobile {
   @apply font-headline font-semibold text-xs truncate min-w-0;
-  @apply text-on-surface dark:text-slate-100;
+  @apply text-on-surface;
 }
 
 /* ── Desktop footer ────────────────────────────────────────── */
@@ -285,16 +286,16 @@ function handleSetStars(stars: number) {
 
 .filename {
   @apply font-headline font-bold text-sm truncate;
-  @apply text-on-surface dark:text-slate-100;
+  @apply text-on-surface;
 }
 
 .fileinfo {
-  @apply text-xs text-on-surface-variant dark:text-slate-400;
+  @apply text-xs text-on-surface-variant;
 }
 
 .stars-badge {
-  @apply flex-shrink-0 text-[10px] font-bold text-amber-500;
-  @apply bg-amber-50 dark:bg-amber-900/30 rounded-full px-2 py-0.5;
+  @apply flex-shrink-0 text-[10px] font-bold text-on-surface;
+  @apply bg-primary-container rounded-full px-2 py-0.5;
   @apply leading-none flex items-center gap-0.5 mt-0.5;
 }
 

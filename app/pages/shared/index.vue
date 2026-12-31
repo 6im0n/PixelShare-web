@@ -32,9 +32,13 @@ const subtitle = computed(() =>
     <p class="page-desc">{{ subtitle }}</p>
   </header>
 
-  <div v-if="loading" class="empty-state">Loading…</div>
+  <div v-if="loading" class="empty-state">
+    <UiMascot mood="curious" />
+    <p>Loading…</p>
+  </div>
   <UiAlert v-else-if="error" variant="error">{{ error }}</UiAlert>
   <div v-else-if="!libraries.length" class="empty-state">
+    <UiMascot mood="sleepy" />
     <p>No libraries yet.</p>
   </div>
   <div v-else class="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
@@ -53,11 +57,16 @@ const subtitle = computed(() =>
 
 <style scoped>
 .page-header { @apply mb-6 sm:mb-10; }
-.page-title { @apply text-2xl sm:text-4xl font-extrabold font-headline tracking-tight mb-1.5; @apply text-on-surface dark:text-slate-100; }
-.page-desc { @apply text-sm sm:text-base text-on-surface-variant dark:text-slate-400 max-w-2xl; }
-.empty-state { @apply py-12 text-center text-on-surface-variant dark:text-slate-400; }
-.lib-card { @apply block p-5 rounded-2xl border border-outline/20 bg-surface-container-low dark:bg-white/5 hover:border-primary/40 hover:bg-primary/5 transition-colors; }
+.page-title { @apply text-2xl sm:text-4xl font-extrabold font-headline tracking-tight mb-1.5; @apply text-on-surface; }
+.page-desc { @apply text-sm sm:text-base text-on-surface-variant max-w-2xl; }
+.empty-state { @apply flex flex-col items-center gap-2 py-12 text-center text-on-surface-variant; }
+.lib-card {
+  @apply block p-5 bg-surface-container-low hover:bg-surface-container;
+  border: var(--line) solid rgb(var(--c-primary));
+  border-left-width: 14px;
+  border-radius: 12px;
+}
 .lib-name { @apply text-lg font-semibold font-headline; }
-.lib-meta { @apply text-xs text-on-surface-variant dark:text-slate-400 mt-1; }
-.lib-date { @apply text-xs text-on-surface-variant/70 dark:text-slate-500 mt-0.5; }
+.lib-meta { @apply text-xs text-on-surface-variant mt-1; }
+.lib-date { @apply text-xs text-on-surface-variant/70 mt-0.5; }
 </style>

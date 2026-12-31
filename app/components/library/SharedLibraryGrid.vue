@@ -79,31 +79,18 @@ function fmtUpdated(iso: string) {
 /* ── Card ─────────────────────────────────────────────────── */
 .card {
   @apply block rounded-2xl overflow-hidden;
-  @apply bg-surface-container-lowest dark:bg-slate-900/70;
-  @apply border border-outline-variant/30 dark:border-white/10;
+  @apply bg-surface-container-lowest;
+  @apply border border-primary;
   @apply transition-all duration-300;
-  box-shadow:
-    0 1px 2px rgba(0, 40, 120, 0.04),
-    0 4px 12px rgba(0, 40, 120, 0.04);
 }
 .card:hover {
   transform: translateY(-2px);
-  border-color: rgba(0, 88, 188, 0.25);
-  box-shadow:
-    0 8px 24px rgba(0, 40, 120, 0.10),
-    0 2px 6px rgba(0, 40, 120, 0.06);
-}
-.dark .card:hover {
-  border-color: rgba(173, 198, 255, 0.20);
-  box-shadow:
-    0 8px 24px rgba(0, 0, 0, 0.45),
-    0 2px 6px rgba(0, 0, 0, 0.30);
 }
 
 /* ── Cover ────────────────────────────────────────────────── */
 .cover {
   @apply relative aspect-[4/3] overflow-hidden;
-  @apply bg-surface-container dark:bg-slate-800;
+  @apply bg-surface-container;
 }
 
 .cover-img {
@@ -116,7 +103,7 @@ function fmtUpdated(iso: string) {
 
 .cover-fallback {
   @apply w-full h-full flex items-center justify-center;
-  @apply text-on-surface-variant/40 dark:text-white/20;
+  @apply text-on-surface-variant/60;
 }
 .cover-fallback .material-symbols-outlined { font-size: 40px; }
 
@@ -133,13 +120,13 @@ function fmtUpdated(iso: string) {
 
 .name {
   @apply text-base sm:text-[17px] font-headline font-bold tracking-tight;
-  @apply text-on-surface dark:text-slate-100;
+  @apply text-on-surface;
   @apply truncate;
 }
 
 .meta {
   @apply flex items-center gap-1.5 text-xs;
-  @apply text-on-surface-variant dark:text-slate-400;
+  @apply text-on-surface-variant;
 }
 
 .meta-item {
@@ -149,7 +136,7 @@ function fmtUpdated(iso: string) {
 .meta-icon { font-size: 14px !important; }
 
 .meta-dot {
-  @apply text-outline-variant dark:text-white/20;
+  @apply text-outline-variant;
 }
 
 /* ── Empty state ──────────────────────────────────────────── */
@@ -158,11 +145,11 @@ function fmtUpdated(iso: string) {
 }
 
 .empty-icon {
-  @apply text-on-surface-variant/20 dark:text-white/15;
+  @apply text-on-surface-variant/60;
   font-size: 48px !important;
 }
 
 .empty-title {
-  @apply text-sm font-semibold text-on-surface-variant dark:text-slate-500;
+  @apply text-sm font-semibold text-on-surface-variant;
 }
 </style>

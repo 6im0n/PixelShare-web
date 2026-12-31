@@ -5,9 +5,41 @@
 /* Prevent horizontal page-scroll on mobile when a child accidentally overflows. */
 html, body { overflow-x: hidden; max-width: 100%; }
 
+/* ── Print style base ─────────────────────────────────────────── */
+body { @apply font-body font-bold italic text-on-surface; }
+button, input, textarea, select { font-style: inherit; }
+h1 { text-transform: uppercase; letter-spacing: 0.04em !important; }
+
+@layer components {
+  /* Retro software window: thick side, ink outline, title bar */
+  .window {
+    @apply overflow-hidden bg-surface-container-low text-on-surface;
+    border: var(--line) solid rgb(var(--c-primary));
+    border-left-width: 14px;
+    border-radius: 12px;
+  }
+  .window-bar {
+    @apply flex items-center gap-2.5 px-4 py-2.5 bg-surface font-headline font-bold uppercase tracking-wider;
+    border-bottom: var(--line) solid rgb(var(--c-primary));
+  }
+
+  /* Textured ring around plain initials, so they stay readable */
+  .tex-avatar {
+    @apply flex-shrink-0 flex items-center justify-center rounded-full font-headline font-bold;
+    border: var(--line) solid rgb(var(--c-primary));
+    background: var(--tex, var(--tex-squiggle)), rgb(var(--c-main));
+  }
+  .tex-avatar > b {
+    @apply flex items-center justify-center rounded-full bg-surface-container-low leading-none;
+    width: 62%;
+    height: 62%;
+    border: 2px solid rgb(var(--c-primary));
+  }
+}
+
 /* ── Material Symbols ─────────────────────────────────────────── */
 .material-symbols-outlined {
-  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+  font-variation-settings: 'FILL' 0, 'wght' 600, 'GRAD' 0, 'opsz' 24;
   font-size: 20px;
   line-height: 1;
   vertical-align: middle;
@@ -15,7 +47,7 @@ html, body { overflow-x: hidden; max-width: 100%; }
 }
 
 .filled-icon {
-  font-variation-settings: 'FILL' 1, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+  font-variation-settings: 'FILL' 1, 'wght' 600, 'GRAD' 0, 'opsz' 24;
 }
 
 /* ── Custom utilities (in @layer so @apply can reference them) ── */
@@ -28,32 +60,10 @@ html, body { overflow-x: hidden; max-width: 100%; }
     display: none;
   }
 
-  .glass-panel {
-    backdrop-filter: blur(40px);
-    -webkit-backdrop-filter: blur(40px);
-  }
-
-  .etheric-glass {
-    background: rgba(255, 255, 255, 0.4);
-    backdrop-filter: blur(20px) saturate(180%);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    border: 1px solid rgba(255, 255, 255, 0.3);
-  }
-
   .masonry-item {
     break-inside: avoid;
     margin-bottom: 0.75rem;
   }
-}
-
-/* Dark mode glass overrides */
-.dark .etheric-glass {
-  background: rgba(20, 22, 35, 0.6);
-  border-color: rgba(255, 255, 255, 0.07);
-}
-
-.dark .glass-panel {
-  background: rgba(10, 12, 20, 0.7);
 }
 
 /* ── Photo grid (row-major, sort fills left→right then top→bottom) ── */

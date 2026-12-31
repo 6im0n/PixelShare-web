@@ -49,10 +49,10 @@ function handleLeave() {
 const displayValue = computed(() => hovered.value || props.modelValue)
 
 function starColor(value: number): string {
-  if (value >= 4) return 'text-amber-400'
-  if (value === 3) return 'text-amber-400'
-  if (value === 2) return 'text-amber-400/70'
-  return 'text-amber-400/50'
+  if (value >= 4) return 'text-primary'
+  if (value === 3) return 'text-primary'
+  if (value === 2) return 'text-primary/70'
+  return 'text-primary/50'
 }
 </script>
 
@@ -117,10 +117,10 @@ function starColor(value: number): string {
 }
 
 .star--empty {
-  @apply text-on-surface-variant/20 dark:text-white/15;
+  @apply text-on-surface-variant/60;
 }
 
 .star-label {
-  @apply ml-1.5 text-xs font-mono text-on-surface-variant dark:text-slate-400;
+  @apply ml-1.5 text-xs font-mono text-on-surface-variant;
 }
 </style>

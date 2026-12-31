@@ -269,11 +269,11 @@ const sortedHistory = computed(() => [...props.history].reverse())
 
 .backdrop-color {
   @apply absolute inset-0 transition-colors duration-500;
-  background-color: rgb(10 10 10 / 0.92);
+  background-color: rgb(10 10 10 / 0.98);
 }
 
 .backdrop-color--grey {
-  background-color: rgb(61 61 61 / 0.95);
+  background-color: rgb(61 61 61 / 0.98);
 }
 
 /* ── Top bar ───────────────────────────────────────────────── */
@@ -463,6 +463,10 @@ const sortedHistory = computed(() => [...props.history].reverse())
 /* Force white-toned text inside the always-dark rating bar */
 .rating-bar :deep(.star-label) {
   color: rgba(255, 255, 255, 0.45);
+}
+
+.rating-bar :deep(.star--filled) {
+  color: #baded2;
 }
 
 .rating-bar :deep(.star--empty) {

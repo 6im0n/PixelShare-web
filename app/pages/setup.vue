@@ -116,7 +116,7 @@ async function submit() {
 <style scoped>
 .card-header { @apply flex flex-col gap-1 mb-4; }
 .card-title { @apply text-2xl font-extrabold font-headline tracking-tight; }
-.card-subtitle { @apply text-sm text-on-surface-variant dark:text-white/45; }
+.card-subtitle { @apply text-sm text-on-surface-variant; }
 .form { @apply flex flex-col gap-4; }
 .login-link { @apply text-sm font-semibold text-primary hover:underline; }
 </style>

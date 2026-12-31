@@ -40,7 +40,7 @@ async function handleSubmit() {
 
     <template v-if="!token">
       <div class="status-body">
-        <span class="material-symbols-outlined status-icon text-red-500">error</span>
+        <UiMascot mood="oops" />
         <p class="status-text">Invalid reset link. Please request a new one.</p>
         <NuxtLink to="/forgot-password" class="auth-link">Request reset</NuxtLink>
       </div>
@@ -48,7 +48,7 @@ async function handleSubmit() {
 
     <template v-else-if="done">
       <div class="status-body">
-        <span class="material-symbols-outlined status-icon text-emerald-500">check_circle</span>
+        <UiMascot mood="happy" />
         <p class="status-text">Password updated! You can now sign in with your new password.</p>
         <NuxtLink to="/login" class="auth-link">Sign in</NuxtLink>
       </div>
@@ -109,29 +109,27 @@ async function handleSubmit() {
 
 .card-title {
   @apply text-2xl font-extrabold font-headline tracking-tight;
-  @apply text-on-surface dark:text-white;
+  @apply text-on-surface;
 }
 
 .card-subtitle {
-  @apply text-sm text-on-surface-variant dark:text-white/45;
+  @apply text-sm text-on-surface-variant;
 }
 
 .form { @apply flex flex-col gap-4; }
 
 .status-body { @apply flex flex-col items-center gap-4 py-4 text-center; }
 
-.status-icon { font-size: 48px !important; }
-
 .status-text {
-  @apply text-sm text-on-surface-variant dark:text-white/45 max-w-xs leading-relaxed;
+  @apply text-sm text-on-surface-variant max-w-xs leading-relaxed;
 }
 
 .card-footer {
-  @apply text-center text-xs text-on-surface-variant/60 dark:text-white/35;
+  @apply text-center text-xs text-on-surface-variant/60;
 }
 
 .auth-link {
-  @apply text-primary dark:text-primary-fixed-dim font-semibold;
+  @apply text-primary font-semibold;
   @apply hover:underline transition-colors;
 }
 

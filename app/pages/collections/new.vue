@@ -264,12 +264,12 @@ async function handleSubmit() {
 
 .page-title {
   @apply text-2xl sm:text-4xl font-extrabold font-headline tracking-tight;
-  @apply text-on-surface dark:text-slate-100;
+  @apply text-on-surface;
 }
 
 .page-desc {
   @apply text-sm sm:text-base font-body;
-  @apply text-on-surface-variant dark:text-slate-400;
+  @apply text-on-surface-variant;
 }
 
 .form { @apply flex flex-col gap-6 sm:gap-8; }
@@ -282,12 +282,12 @@ async function handleSubmit() {
 
 .section-title {
   @apply text-lg sm:text-xl font-headline font-bold;
-  @apply text-on-surface dark:text-slate-100;
+  @apply text-on-surface;
 }
 
 .section-hint {
   @apply text-xs sm:text-sm mt-0.5;
-  @apply text-on-surface-variant/85 dark:text-slate-400;
+  @apply text-on-surface-variant/85;
 }
 
 /* Textarea (mirrors UiInput styling) */
@@ -295,31 +295,20 @@ async function handleSubmit() {
 
 .field-label {
   @apply text-xs font-semibold tracking-wide;
-  @apply text-on-surface dark:text-white/70;
+  @apply text-on-surface;
 }
 
 .textarea {
   @apply w-full px-4 py-3 rounded-xl text-sm font-body resize-none;
-  @apply text-on-surface dark:text-white outline-none transition-all duration-200;
-  background: rgba(0, 0, 0, 0.04);
-  border: 1px solid rgba(0, 0, 0, 0.10);
-}
-.dark .textarea {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.10);
+  @apply text-on-surface outline-none transition-all duration-200;
+  background: rgb(var(--c-surface-low));
+  border: 2px solid rgb(var(--c-primary));
 }
 .textarea::placeholder {
-  @apply text-on-surface-variant/35 dark:text-white/20;
+  @apply text-on-surface-variant/60;
 }
 .textarea:focus {
-  border-color: #0058bc;
-  box-shadow: 0 0 0 3px rgba(0, 88, 188, 0.15);
-  background: rgba(255, 255, 255, 0.9);
-}
-.dark .textarea:focus {
-  border-color: rgba(173, 198, 255, 0.7);
-  box-shadow: 0 0 0 3px rgba(0, 88, 188, 0.25);
-  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 0 0 3px rgb(var(--c-primary) / 0.3);
 }
 
 .member-list {
@@ -328,8 +317,8 @@ async function handleSubmit() {
 
 .add-panel {
   @apply p-4 sm:p-5 rounded-3xl;
-  @apply bg-surface-container-low/60 dark:bg-white/5;
-  @apply border border-outline-variant/20 dark:border-white/10;
+  @apply bg-surface-container-low;
+  @apply border border-primary;
 }
 
 .actions {

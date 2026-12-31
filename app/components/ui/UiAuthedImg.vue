@@ -116,7 +116,7 @@ onBeforeUnmount(() => {
 .img-error,
 .img-loading {
   @apply w-full flex items-center justify-center;
-  @apply bg-slate-200/40 dark:bg-slate-800/40;
-  @apply text-on-surface-variant/40 dark:text-white/30;
+  @apply bg-primary/10;
+  @apply text-on-surface-variant/60;
 }
 </style>

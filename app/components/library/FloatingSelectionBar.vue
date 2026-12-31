@@ -44,7 +44,7 @@ const overflow      = computed(() => Math.max(0, props.starredPhotos.length - 3)
 
           <!-- Mobile count badge -->
           <span class="bar-count-mobile">
-            {{ countLabel }}<span class="material-symbols-outlined filled-icon text-amber-500 ml-0.5" style="font-size:14px">star</span>
+            {{ countLabel }}<span class="material-symbols-outlined filled-icon text-on-surface ml-0.5" style="font-size:14px">star</span>
           </span>
         </div>
 
@@ -68,14 +68,10 @@ const overflow      = computed(() => Math.max(0, props.starredPhotos.length - 3)
 }
 
 .bar {
-  backdrop-filter: blur(40px);
-  -webkit-backdrop-filter: blur(40px);
-  @apply bg-white/70 dark:bg-slate-900/80;
-  @apply px-4 sm:px-8 py-3 sm:py-4 rounded-full;
-  @apply shadow-[0_20px_50px_rgba(0,0,0,0.12)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.4)];
-  @apply flex items-center justify-between sm:justify-start gap-4 sm:gap-10;
-  @apply border border-white/20 dark:border-white/10;
-  @apply pointer-events-auto;
+  @apply bg-surface-container-low rounded-2xl pointer-events-auto;
+  @apply px-4 sm:px-6 py-3 flex items-center justify-between sm:justify-start gap-4 sm:gap-10;
+  border: var(--line) solid rgb(var(--c-primary));
+  border-left-width: 14px;
 }
 
 /* Thumbnails */
@@ -89,7 +85,7 @@ const overflow      = computed(() => Math.max(0, props.starredPhotos.length - 3)
 
 .thumbnail {
   @apply w-8 h-8 sm:w-10 sm:h-10 rounded-full flex-shrink-0;
-  @apply border-2 border-white dark:border-slate-700;
+  @apply border-2 border-white;
   @apply overflow-hidden bg-surface-container-high;
 }
 
@@ -98,9 +94,9 @@ const overflow      = computed(() => Math.max(0, props.starredPhotos.length - 3)
 }
 
 .thumbnail--overflow {
-  @apply bg-surface-container-high dark:bg-slate-700;
+  @apply bg-surface-container-high;
   @apply flex items-center justify-center;
-  @apply text-[10px] font-bold text-on-surface-variant dark:text-slate-300;
+  @apply text-[10px] font-bold text-on-surface-variant;
 }
 
 /* Labels */
@@ -110,7 +106,7 @@ const overflow      = computed(() => Math.max(0, props.starredPhotos.length - 3)
 
 .bar-label-top {
   @apply text-[10px] font-bold uppercase tracking-widest;
-  @apply text-on-surface-variant dark:text-slate-400 leading-none mb-0.5;
+  @apply text-on-surface-variant leading-none mb-0.5;
 }
 
 .bar-label-count {
@@ -123,11 +119,9 @@ const overflow      = computed(() => Math.max(0, props.starredPhotos.length - 3)
 
 /* Submit button */
 .submit-btn {
-  @apply bg-gradient-to-br from-primary to-primary-container text-white;
-  @apply px-5 sm:px-8 py-2 sm:py-3 rounded-full;
-  @apply font-headline font-bold text-sm;
-  @apply shadow-xl shadow-primary/30;
-  @apply hover:scale-105 active:scale-95 transition-all duration-200;
+  @apply bg-primary text-on-primary px-5 sm:px-8 py-2.5 rounded-xl;
+  @apply font-headline font-bold text-sm uppercase tracking-wide hover:opacity-90;
+  transform: skewX(-4deg);
 }
 
 .submit-full {

@@ -34,6 +34,7 @@ function handleGoogle() {
   <UiCard>
     <!-- Header -->
     <div class="card-header">
+      <UiMascot mood="happy" :size="84" class="-ml-1 -my-2" />
       <h1 class="card-title">Welcome back</h1>
       <p class="card-subtitle">Sign in to your PixelShare account</p>
     </div>
@@ -116,26 +117,26 @@ function handleGoogle() {
 
 .card-title {
   @apply text-2xl font-extrabold font-headline tracking-tight;
-  @apply text-on-surface dark:text-white;
+  @apply text-on-surface;
 }
 
 .card-subtitle {
-  @apply text-sm text-on-surface-variant dark:text-white/45;
+  @apply text-sm text-on-surface-variant;
 }
 
 .form { @apply flex flex-col gap-4; }
 
 .forgot-link {
-  @apply text-xs text-primary dark:text-primary-fixed-dim;
+  @apply text-xs text-primary;
   @apply hover:underline transition-colors;
 }
 
 .card-footer {
-  @apply text-center text-xs text-on-surface-variant/60 dark:text-white/35;
+  @apply text-center text-xs text-on-surface-variant/60;
 }
 
 .auth-link {
-  @apply text-primary dark:text-primary-fixed-dim font-semibold;
+  @apply text-primary font-semibold;
   @apply hover:underline transition-colors;
 }
 
