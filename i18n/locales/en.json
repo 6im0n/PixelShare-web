@@ -97,7 +97,16 @@
     "badVerifyLink": "Invalid or expired verification link.",
     "oauthMissing": "Missing OAuth tokens in callback.",
     "signingYouIn": "Signing you in…",
-    "googleWait": "Please wait while we complete the Google sign-in."
+    "googleWait": "Please wait while we complete the Google sign-in.",
+    "oauthFailedTitle": "Google sign-in didn't work",
+    "oauthErrors": {
+      "account_exists": "You already have an account with this email. Sign in with your password.",
+      "invite_required": "You need an invitation to create an account. Open the link in your invitation email first.",
+      "invite_invalid": "This invitation is invalid, expired, or was sent to another email address. Ask for a new one.",
+      "cancelled": "Google sign-in was cancelled.",
+      "expired": "Sign-in took too long. Please try again.",
+      "failed": "Something went wrong with Google. Please try again."
+    }
   },
   "setup": {
     "failed": "Setup failed.",
