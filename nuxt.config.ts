@@ -13,6 +13,7 @@ export default defineNuxtConfig({
     '@pinia/nuxt',
     '@nuxt/icon',
     '@sidebase/nuxt-auth',
+    '@nuxtjs/i18n',
   ],
 
   app: {
@@ -41,6 +42,21 @@ export default defineNuxtConfig({
           href: 'https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block',
         },
       ],
+    },
+  },
+
+  i18n: {
+    strategy: 'no_prefix',
+    defaultLocale: 'en',
+    locales: [
+      { code: 'en', language: 'en', name: 'English', file: 'en.json' },
+      { code: 'fr', language: 'fr', name: 'Français', file: 'fr.json' },
+    ],
+    // First visit follows the browser language; a manual choice is then kept in the cookie
+    detectBrowserLanguage: {
+      useCookie: true,
+      cookieKey: 'pixelshare_lang',
+      fallbackLocale: 'en',
     },
   },
 
@@ -94,6 +110,7 @@ export default defineNuxtConfig({
           email: 'string',
           name:  'string',
           role:  "'admin' | 'photographer' | 'client'",
+          language: "'en' | 'fr' | undefined",
         },
       },
     },

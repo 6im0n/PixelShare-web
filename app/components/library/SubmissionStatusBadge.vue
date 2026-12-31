@@ -1,11 +1,16 @@
 <script setup lang="ts">
 import type { SubmissionStatus } from '~/composables/useSharedLibraries'
-import { SUBMISSION_STATUS_LABEL } from '~/composables/useSharedLibraries'
 
 const props = defineProps<{
   status: SubmissionStatus
   size?: 'sm' | 'md'
 }>()
+
+const LABEL_KEY: Record<SubmissionStatus, string> = {
+  'not-started': 'libraries.notStarted',
+  'in-progress': 'libraries.inProgress',
+  'submitted':   'libraries.submitted',
+}
 
 const ICON: Record<SubmissionStatus, string> = {
   'not-started': 'radio_button_unchecked',
@@ -19,7 +24,7 @@ const ICON: Record<SubmissionStatus, string> = {
     <span class="material-symbols-outlined badge-icon" :class="status === 'submitted' ? 'filled-icon' : ''">
       {{ ICON[status] }}
     </span>
-    {{ SUBMISSION_STATUS_LABEL[status] }}
+    {{ $t(LABEL_KEY[status]) }}
   </span>
 </template>
 

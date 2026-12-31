@@ -9,9 +9,9 @@ const notFound = computed(() => props.error.statusCode === 404)
 <template>
   <div class="error-page">
     <UiMascot mood="oops" :size="180" />
-    <h1 class="error-title">{{ notFound ? 'Page not found' : 'Something broke' }}</h1>
-    <p>{{ notFound ? 'This page does not exist or has moved.' : 'Try again in a moment.' }}</p>
-    <UiButton variant="primary" icon="home" @click="clearError({ redirect: '/' })">Back to home</UiButton>
+    <h1 class="error-title">{{ notFound ? $t('errorPage.notFound') : $t('errorPage.broke') }}</h1>
+    <p>{{ notFound ? $t('errorPage.notFoundText') : $t('errorPage.brokeText') }}</p>
+    <UiButton variant="primary" icon="home" @click="clearError({ redirect: '/' })">{{ $t('errorPage.home') }}</UiButton>
   </div>
 </template>
 

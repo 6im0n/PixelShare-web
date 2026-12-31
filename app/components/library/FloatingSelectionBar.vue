@@ -38,8 +38,8 @@ const overflow      = computed(() => Math.max(0, props.starredPhotos.length - 3)
 
           <!-- Desktop label -->
           <div class="bar-label">
-            <p class="bar-label-top">My Selection</p>
-            <p class="bar-label-count">{{ countLabel }} Photos Starred</p>
+            <p class="bar-label-top">{{ $t('layout.mySelection') }}</p>
+            <p class="bar-label-count">{{ $t('photos.starredCount', { count: countLabel }) }}</p>
           </div>
 
           <!-- Mobile count badge -->
@@ -50,10 +50,10 @@ const overflow      = computed(() => Math.max(0, props.starredPhotos.length - 3)
 
         <!-- Submit -->
         <button class="submit-btn" @click="emit('submit')">
-          <span class="submit-full">Submit Selection</span>
+          <span class="submit-full">{{ $t('layout.submitSelection') }}</span>
           <span class="submit-short">
             <span class="material-symbols-outlined" style="font-size:16px">check_circle</span>
-            Submit
+            {{ $t('photos.submit') }}
           </span>
         </button>
       </div>

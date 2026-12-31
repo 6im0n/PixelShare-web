@@ -1,6 +1,9 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'auth', auth: false })
 
+const { t } = useI18n()
+const apiError = useApiError()
+
 const route = useRoute()
 const api = useApi()
 
@@ -9,25 +12,25 @@ const message = ref('')
 
 const mood = computed(() => ({ loading: 'curious', success: 'happy', error: 'oops' } as const)[status.value])
 const title = computed(() => {
-  if (status.value === 'success') return 'Email verified!'
-  if (status.value === 'error') return 'Verification failed'
-  return 'Verifying…'
+  if (status.value === 'success') return t('auth.verified')
+  if (status.value === 'error') return t('auth.verifyFailed')
+  return t('auth.verifying')
 })
 
 onMounted(async () => {
   const token = route.query.token as string | undefined
   if (!token) {
     status.value = 'error'
-    message.value = 'No verification token found in the URL.'
+    message.value = t('auth.noToken')
     return
   }
   try {
     await api.post('/auth/verify-email', { token })
     status.value = 'success'
-    message.value = 'Your email has been verified. You can now sign in.'
+    message.value = t('auth.verifiedText')
   } catch (err: any) {
     status.value = 'error'
-    message.value = err?.data?.message ?? 'Invalid or expired verification link.'
+    message.value = apiError(err, 'auth.badVerifyLink')
   }
 })
 </script>
@@ -37,9 +40,9 @@ onMounted(async () => {
     <div class="card-body">
       <UiMascot :mood="mood" />
       <h1 class="title">{{ title }}</h1>
-      <p class="sub">{{ message || 'Verifying your email…' }}</p>
+      <p class="sub">{{ message || $t('auth.verifyingEmail') }}</p>
       <NuxtLink v-if="status !== 'loading'" to="/login" class="login-link">
-        Back to sign in
+        {{ $t('auth.backToSignIn') }}
       </NuxtLink>
     </div>
   </UiCard>

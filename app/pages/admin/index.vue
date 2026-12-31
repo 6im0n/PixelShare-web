@@ -1,8 +1,13 @@
 <script setup lang="ts">
+import type { Language } from '~/types'
 import type { ApiClient } from '~/composables/useModels'
 import type { Invitation, InvitationRole } from '~/composables/useInvitations'
 
 definePageMeta({ layout: 'default' })
+
+const { t, locale } = useI18n()
+const apiError = useApiError()
+const formatDate = useFormatDate()
 
 const { isAdmin } = useRole()
 watchEffect(() => { if (!isAdmin.value) navigateTo('/') })
@@ -25,7 +30,7 @@ async function loadUsers() {
   try {
     users.value = await api.get<AdminUser[]>('/account/users')
   } catch (e: any) {
-    error.value = e?.data?.message ?? 'Failed to load users.'
+    error.value = apiError(e, 'admin.loadFailed')
   } finally {
     loading.value = false
   }
@@ -68,7 +73,7 @@ async function confirmDelete() {
     if (selected.value?.id === deleteTarget.value.id) selected.value = null
     deleteTarget.value = null
   } catch (e: any) {
-    error.value = e?.data?.message ?? 'Delete failed.'
+    error.value = apiError(e, 'admin.deleteFailed')
   } finally {
     deleting.value = false
   }
@@ -83,7 +88,7 @@ async function loadInvitations() {
   try {
     invitations.value = await invitationsApi.list()
   } catch (e: any) {
-    error.value = e?.data?.message ?? 'Failed to load invitations.'
+    error.value = apiError(e, 'admin.invitesFailed')
   } finally {
     invitationsLoading.value = false
   }
@@ -99,6 +104,7 @@ const showInvite = ref(false)
 const inviteEmail = ref('')
 const inviteName  = ref('')
 const inviteRole  = ref<InvitationRole>('photographer')
+const inviteLanguage = ref<Language>(locale.value)
 const inviting    = ref(false)
 const inviteFeedback = ref<{ kind: 'success' | 'error'; text: string } | null>(null)
 
@@ -111,13 +117,14 @@ async function sendInvite() {
       email: inviteEmail.value,
       name: inviteName.value,
       role: inviteRole.value,
+      language: inviteLanguage.value,
     })
     if (inv.status !== 'granted') invitations.value = [inv, ...invitations.value]
-    inviteFeedback.value = { kind: 'success', text: `Invitation sent to ${inv.email}.` }
+    inviteFeedback.value = { kind: 'success', text: t('admin.sent', { email: inv.email }) }
     inviteEmail.value = ''
     inviteName.value  = ''
   } catch (e: any) {
-    inviteFeedback.value = { kind: 'error', text: e?.data?.message ?? 'Failed to send invite.' }
+    inviteFeedback.value = { kind: 'error', text: apiError(e, 'admin.sendFailed') }
   } finally {
     inviting.value = false
   }
@@ -131,20 +138,20 @@ async function resendInvitation(inv: Invitation) {
     await invitationsApi.resend(inv.id)
     await loadInvitations()
   } catch (e: any) {
-    error.value = e?.data?.message ?? 'Failed to resend.'
+    error.value = apiError(e, 'admin.resendFailed')
   } finally {
     busyInvitationId.value = null
   }
 }
 
 async function revokeInvitation(inv: Invitation) {
-  if (!confirm(`Revoke invitation for ${inv.email}? The code stops working immediately.`)) return
+  if (!confirm(t('admin.confirmRevoke', { email: inv.email }))) return
   busyInvitationId.value = inv.id
   try {
     await invitationsApi.revoke(inv.id)
     invitations.value = invitations.value.filter(i => i.id !== inv.id)
   } catch (e: any) {
-    error.value = e?.data?.message ?? 'Failed to revoke.'
+    error.value = apiError(e, 'admin.revokeFailed')
   } finally {
     busyInvitationId.value = null
   }
@@ -152,7 +159,7 @@ async function revokeInvitation(inv: Invitation) {
 
 function fmt(iso: string | null | undefined) {
   if (!iso) return '—'
-  return new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+  return formatDate(iso, { day: 'numeric', month: 'short', year: 'numeric' })
 }
 function initials(name: string, email: string) {
   const src = name || email
@@ -165,28 +172,28 @@ function initials(name: string, email: string) {
     <!-- Header -->
     <header class="page-header">
       <div>
-        <h1 class="page-title">Admin — Users</h1>
-        <p class="page-sub">{{ users.length }} account{{ users.length !== 1 ? 's' : '' }} total</p>
+        <h1 class="page-title">{{ $t('admin.title') }}</h1>
+        <p class="page-sub">{{ $t('admin.total', users.length) }}</p>
       </div>
       <UiButton variant="primary" icon="mail" @click="showInvite = true">
-        Invite user
+        {{ $t('admin.invite') }}
       </UiButton>
     </header>
 
     <UiAlert v-if="error" variant="error" class="mb-4">{{ error }}</UiAlert>
 
     <!-- Loading -->
-    <div v-if="loading" class="hint">Loading…</div>
+    <div v-if="loading" class="hint">{{ $t('common.loading') }}</div>
 
     <template v-else>
       <!-- Models section -->
       <section class="window">
         <h2 class="window-bar">
           <span class="material-symbols-outlined" style="font-size:18px">person</span>
-          My models ({{ clients.length }})
+          {{ $t('admin.myModels', { n: clients.length }) }}
         </h2>
 
-        <div v-if="clients.length === 0" class="hint pad">No models yet.</div>
+        <div v-if="clients.length === 0" class="hint pad">{{ $t('admin.noModels') }}</div>
 
         <ul class="user-list">
           <li v-for="u in clients" :key="u.id" class="user-row" @click="openDetail(u)">
@@ -197,17 +204,17 @@ function initials(name: string, email: string) {
             </div>
             <div class="user-meta">
               <span class="meta-chip" :class="u.emailVerified ? 'meta-chip--ok' : 'meta-chip--warn'">
-                {{ u.emailVerified ? 'Verified' : 'Unverified' }}
+                {{ u.emailVerified ? $t('admin.verified') : $t('admin.unverified') }}
               </span>
-              <span class="meta-date">Joined {{ fmt(u.createdAt) }}</span>
+              <span class="meta-date">{{ $t('admin.joined', { date: fmt(u.createdAt) }) }}</span>
             </div>
             <UiButton
               variant="danger"
               size="sm"
               icon="delete"
               icon-only
-              title="Delete account"
-              :aria-label="`Delete ${u.name}`"
+              :title="$t('admin.deleteAccount')"
+              :aria-label="$t('libraries.deleteNamed', { name: u.name })"
               @click.stop="deleteTarget = u"
             />
           </li>
@@ -218,12 +225,12 @@ function initials(name: string, email: string) {
       <section class="window">
         <h2 class="window-bar">
           <span class="material-symbols-outlined" style="font-size:18px">mail</span>
-          Pending invitations ({{ pendingInvitations.length }})
+          {{ $t('admin.pendingInvites', { n: pendingInvitations.length }) }}
         </h2>
 
-        <div v-if="invitationsLoading" class="hint pad">Loading…</div>
+        <div v-if="invitationsLoading" class="hint pad">{{ $t('common.loading') }}</div>
         <div v-else-if="pendingInvitations.length === 0" class="empty">
-          <p>No pending invitations.</p>
+          <p>{{ $t('admin.noPending') }}</p>
           <UiMascot mood="sleepy" :size="110" class="mr-2 sm:mr-8" />
         </div>
 
@@ -236,16 +243,16 @@ function initials(name: string, email: string) {
             </div>
             <div class="user-meta">
               <span class="meta-chip" :class="inv.status === 'expired' ? 'meta-chip--warn' : 'meta-chip--pending'">
-                {{ inv.status === 'expired' ? 'Expired' : 'Pending' }}
+                {{ inv.status === 'expired' ? $t('admin.expired') : $t('common.pending') }}
               </span>
-              <span class="meta-chip meta-chip--role">{{ inv.role === 'client' ? 'model' : inv.role }}</span>
+              <span class="meta-chip meta-chip--role">{{ $t(`roles.${inv.role}`) }}</span>
               <span class="invitation-code">{{ inv.code }}</span>
-              <span class="meta-date">Expires {{ fmt(inv.expiresAt) }}</span>
+              <span class="meta-date">{{ $t('admin.expires', { date: fmt(inv.expiresAt) }) }}</span>
             </div>
             <div class="invitation-actions">
               <button
                 class="action-btn"
-                title="Resend email"
+                :title="$t('admin.resend')"
                 :disabled="busyInvitationId === inv.id"
                 @click.stop="resendInvitation(inv)"
               >
@@ -253,7 +260,7 @@ function initials(name: string, email: string) {
               </button>
               <button
                 class="action-btn action-btn--danger"
-                title="Revoke"
+                :title="$t('admin.revoke')"
                 :disabled="busyInvitationId === inv.id"
                 @click.stop="revokeInvitation(inv)"
               >
@@ -268,7 +275,7 @@ function initials(name: string, email: string) {
       <section class="window">
         <h2 class="window-bar">
           <span class="material-symbols-outlined" style="font-size:18px">admin_panel_settings</span>
-          Staff ({{ staff.length }})
+          {{ $t('admin.staff', { n: staff.length }) }}
         </h2>
         <ul class="user-list">
           <li v-for="u in staff" :key="u.id" class="user-row user-row--staff">
@@ -278,8 +285,8 @@ function initials(name: string, email: string) {
               <span class="user-email">{{ u.email }}</span>
             </div>
             <div class="user-meta">
-              <span class="meta-chip meta-chip--role">{{ u.role }}</span>
-              <span class="meta-date">Joined {{ fmt(u.createdAt) }}</span>
+              <span class="meta-chip meta-chip--role">{{ $t(`roles.${u.role}`) }}</span>
+              <span class="meta-date">{{ $t('admin.joined', { date: fmt(u.createdAt) }) }}</span>
             </div>
           </li>
         </ul>
@@ -290,7 +297,7 @@ function initials(name: string, email: string) {
     <Transition name="drawer">
       <div v-if="selected" class="drawer-backdrop" @click.self="selected = null">
         <aside class="drawer">
-          <button class="drawer-close" aria-label="Close" @click="selected = null">
+          <button class="drawer-close" :aria-label="$t('common.close')" @click="selected = null">
             <span class="material-symbols-outlined">close</span>
           </button>
 
@@ -299,30 +306,30 @@ function initials(name: string, email: string) {
           <p class="drawer-email">{{ selected.email }}</p>
 
           <dl class="drawer-dl">
-            <dt>Role</dt>
-            <dd><span class="meta-chip meta-chip--role">{{ selected.role }}</span></dd>
-            <dt>Joined</dt>
+            <dt>{{ $t('admin.role') }}</dt>
+            <dd><span class="meta-chip meta-chip--role">{{ $t(`roles.${selected.role}`) }}</span></dd>
+            <dt>{{ $t('admin.joinedLabel') }}</dt>
             <dd>{{ fmt(selected.createdAt) }}</dd>
-            <dt>Last login</dt>
+            <dt>{{ $t('admin.lastLogin') }}</dt>
             <dd>{{ fmt(selected.lastLoginAt) }}</dd>
-            <dt>Email</dt>
+            <dt>{{ $t('common.email') }}</dt>
             <dd>
               <span class="meta-chip" :class="selected.emailVerified ? 'meta-chip--ok' : 'meta-chip--warn'">
-                {{ selected.emailVerified ? 'Verified' : 'Unverified' }}
+                {{ selected.emailVerified ? $t('admin.verified') : $t('admin.unverified') }}
               </span>
             </dd>
           </dl>
 
           <div class="drawer-section">
-            <h3 class="drawer-sub">Shared libraries</h3>
-            <div v-if="detailLoading" class="hint">Loading…</div>
-            <div v-else-if="!selected.sharedLibraries?.length" class="hint">No libraries shared.</div>
+            <h3 class="drawer-sub">{{ $t('admin.sharedLibraries') }}</h3>
+            <div v-if="detailLoading" class="hint">{{ $t('common.loading') }}</div>
+            <div v-else-if="!selected.sharedLibraries?.length" class="hint">{{ $t('admin.noShared') }}</div>
             <ul v-else class="lib-list">
               <li v-for="lib in selected.sharedLibraries" :key="lib.id" class="lib-item">
                 <span class="material-symbols-outlined" style="font-size:16px;color:inherit">photo_library</span>
                 <div>
                   <p class="lib-name">{{ lib.name }}</p>
-                  <p class="lib-date">Granted {{ fmt(lib.grantedAt) }}</p>
+                  <p class="lib-date">{{ $t('admin.granted', { date: fmt(lib.grantedAt) }) }}</p>
                 </div>
               </li>
             </ul>
@@ -335,7 +342,7 @@ function initials(name: string, email: string) {
             class="mt-auto"
             @click="deleteTarget = selected; selected = null"
           >
-            Delete account
+            {{ $t('admin.deleteAccount') }}
           </UiButton>
         </aside>
       </div>
@@ -345,14 +352,16 @@ function initials(name: string, email: string) {
     <Transition name="drawer">
       <div v-if="deleteTarget" class="drawer-backdrop" @click.self="deleteTarget = null">
         <aside class="drawer drawer--sm">
-          <h2 class="drawer-name">Delete account?</h2>
+          <h2 class="drawer-name">{{ $t('admin.deleteTitle') }}</h2>
           <p class="hint">
-            <strong>{{ deleteTarget.name }}</strong> ({{ deleteTarget.email }}) will be permanently removed.
-            This cannot be undone.
+            <i18n-t keypath="admin.deleteText" scope="global">
+              <template #name><strong>{{ deleteTarget.name }}</strong></template>
+              <template #email>{{ deleteTarget.email }}</template>
+            </i18n-t>
           </p>
           <div class="confirm-actions">
-            <UiButton variant="ghost" :disabled="deleting" @click="deleteTarget = null">Cancel</UiButton>
-            <UiButton variant="danger" :loading="deleting" @click="confirmDelete">Delete</UiButton>
+            <UiButton variant="ghost" :disabled="deleting" @click="deleteTarget = null">{{ $t('common.cancel') }}</UiButton>
+            <UiButton variant="danger" :loading="deleting" @click="confirmDelete">{{ $t('common.delete') }}</UiButton>
           </div>
         </aside>
       </div>
@@ -362,8 +371,8 @@ function initials(name: string, email: string) {
     <Transition name="drawer">
       <div v-if="showInvite" class="drawer-backdrop" @click.self="showInvite = false">
         <aside class="drawer drawer--sm">
-          <h2 class="drawer-name">Invite a {{ inviteRole === 'client' ? 'model' : 'photographer' }}</h2>
-          <p class="hint">They'll receive an email with a unique 8-character code to sign up. The code expires in 7 days.</p>
+          <h2 class="drawer-name">{{ $t(inviteRole === 'client' ? 'admin.inviteModel' : 'admin.invitePhotographer') }}</h2>
+          <p class="hint">{{ $t('admin.inviteHint') }}</p>
 
           <Transition name="fb">
             <UiAlert v-if="inviteFeedback" :variant="inviteFeedback.kind" class="mb-1">
@@ -372,20 +381,20 @@ function initials(name: string, email: string) {
           </Transition>
 
           <form class="invite-form" @submit.prevent="sendInvite">
-            <div class="role-row" role="group" aria-label="Account type">
+            <div class="role-row" role="group" :aria-label="$t('admin.accountType')">
               <UiButton variant="chip" type="button" icon="photo_camera" :active="inviteRole === 'photographer'" @click="inviteRole = 'photographer'">
-                Photographer
+                {{ $t('common.photographer') }}
               </UiButton>
               <UiButton variant="chip" type="button" icon="person" :active="inviteRole === 'client'" @click="inviteRole = 'client'">
-                Model
+                {{ $t('common.model') }}
               </UiButton>
             </div>
             <p v-if="inviteRole === 'photographer'" class="hint">
-              They manage their own libraries and models. You won't see them, and they won't see yours.
+              {{ $t('admin.photographerHint') }}
             </p>
             <UiInput
               v-model="inviteEmail"
-              label="Email address"
+              :label="$t('common.emailAddress')"
               type="email"
               icon="mail"
               placeholder="name@example.com"
@@ -393,14 +402,15 @@ function initials(name: string, email: string) {
             />
             <UiInput
               v-model="inviteName"
-              label="Name"
+              :label="$t('common.name')"
               icon="person"
               placeholder="Casey Rivera"
               required
             />
-            <p class="invite-hint">They can change their name when registering.</p>
+            <UiLanguagePicker v-model="inviteLanguage" />
+            <p class="invite-hint">{{ $t('admin.nameHint') }}</p>
             <div class="confirm-actions">
-              <UiButton variant="ghost" type="button" @click="showInvite = false">Cancel</UiButton>
+              <UiButton variant="ghost" type="button" @click="showInvite = false">{{ $t('common.cancel') }}</UiButton>
               <UiButton
                 variant="primary"
                 type="submit"
@@ -408,7 +418,7 @@ function initials(name: string, email: string) {
                 :loading="inviting"
                 :disabled="!inviteEmail || inviteName.trim().length < 2"
               >
-                Send invite
+                {{ $t('admin.send') }}
               </UiButton>
             </div>
           </form>

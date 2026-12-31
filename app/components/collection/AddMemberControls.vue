@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { User } from '~/types'
+import type { Language, User } from '~/types'
 
 type Mode = 'pick' | 'invite' | 'skip'
 
@@ -19,9 +19,13 @@ export interface InvitedMember {
   /** Set if invitation was created immediately (existing library); empty during draft flow. */
   invitationId?: string
   code?: string
+  language?: Language
   /** The model already had an account and was given access straight away. */
   alreadyRegistered?: boolean
 }
+
+const { t, locale } = useI18n()
+const apiError = useApiError()
 
 const props = defineProps<{
   /** User ids already added to the collection (hidden from the picker). */
@@ -95,7 +99,7 @@ async function loadKnownModels() {
       .filter(i => i.status === 'pending' && i.role === 'client')
       .map(i => ({ invitationId: i.id, name: i.name, email: i.email }))
   } catch (err: unknown) {
-    error.value = err instanceof Error ? err.message : 'Could not load models.'
+    error.value = apiError(err, 'members.loadFailed')
   } finally {
     loadingKnown.value = false
   }
@@ -122,17 +126,18 @@ function pickPending(row: PendingPickRow) {
 // ─── Invite flow ──────────────────────────────────────────────────────────
 const inviteEmail = ref('')
 const inviteName  = ref('')
+const inviteLanguage = ref<Language>(locale.value)
 const inviting    = ref(false)
 const inviteSent  = ref(false)
 
 async function submitInvite() {
   error.value = ''
   if (!inviteEmail.value) {
-    error.value = 'Please enter an email address.'
+    error.value = t('members.needEmail')
     return
   }
   if (inviteName.value.trim().length < 2) {
-    error.value = 'Please enter a name (min 2 characters).'
+    error.value = t('members.needName')
     return
   }
   inviting.value = true
@@ -140,20 +145,20 @@ async function submitInvite() {
     const email = inviteEmail.value.trim()
     const name = inviteName.value.trim()
     if (props.libraryId) {
-      const inv = await createInvitation({ email, name, libraryIds: [props.libraryId] })
+      const inv = await createInvitation({ email, name, language: inviteLanguage.value, libraryIds: [props.libraryId] })
       if (inv.status === 'granted') {
         emit('invite', { email: inv.email, name: inv.name, alreadyRegistered: true })
       } else {
         emit('invite', { email: inv.email, name: inv.name, invitationId: inv.id, code: inv.code })
       }
     } else {
-      emit('invite', { email, name })
+      emit('invite', { email, name, language: inviteLanguage.value })
     }
     inviteSent.value = true
     inviteEmail.value = ''
     inviteName.value  = ''
   } catch (err: any) {
-    error.value = err?.data?.message ?? (err instanceof Error ? err.message : 'Could not create invitation.')
+    error.value = apiError(err, 'members.inviteFailed')
   } finally {
     inviting.value = false
   }
@@ -176,7 +181,7 @@ function chooseMode(next: Mode) {
         icon="person_search"
         @click="chooseMode('pick')"
       >
-        Pick existing
+        {{ $t('members.pick') }}
       </UiButton>
       <UiButton
         variant="chip"
@@ -184,7 +189,7 @@ function chooseMode(next: Mode) {
         icon="mail"
         @click="chooseMode('invite')"
       >
-        Invite new
+        {{ $t('members.invite') }}
       </UiButton>
       <UiButton
         variant="chip"
@@ -192,7 +197,7 @@ function chooseMode(next: Mode) {
         icon="block"
         @click="chooseMode('skip')"
       >
-        Skip
+        {{ $t('members.skip') }}
       </UiButton>
     </div>
 
@@ -205,13 +210,13 @@ function chooseMode(next: Mode) {
       <UiInput
         v-model="search"
         icon="search"
-        placeholder="Search models by name or email"
+        :placeholder="$t('members.search')"
       />
 
-      <div v-if="loadingKnown" class="hint">Loading models…</div>
+      <div v-if="loadingKnown" class="hint">{{ $t('members.loading') }}</div>
 
       <div v-else-if="filteredModels.length === 0 && filteredPending.length === 0" class="hint">
-        No matching models. Try inviting a new one.
+        {{ $t('members.noMatch') }}
       </div>
 
       <ul v-else class="model-list">
@@ -237,23 +242,23 @@ function chooseMode(next: Mode) {
               <span class="model-name">{{ row.name }}</span>
               <span class="model-email">{{ row.email }}</span>
             </span>
-            <span class="pending-badge">Pending</span>
+            <span class="pending-badge">{{ $t('common.pending') }}</span>
             <span class="material-symbols-outlined model-add" aria-hidden="true">add</span>
           </button>
         </li>
       </ul>
 
       <p v-if="hiddenCount > 0" class="hint">
-        +{{ hiddenCount }} more — refine your search to narrow results.
+        {{ $t('members.more', { n: hiddenCount }) }}
       </p>
     </div>
 
     <!-- Invite new model -->
     <form v-else-if="mode === 'invite'" class="pane" @submit.prevent="submitInvite">
-      <UiAlert v-if="inviteSent" variant="success">Invitation sent! They'll receive an email with a sign-up link.</UiAlert>
+      <UiAlert v-if="inviteSent" variant="success">{{ $t('members.sent') }}</UiAlert>
       <UiInput
         v-model="inviteEmail"
-        label="Email address"
+        :label="$t('common.emailAddress')"
         type="email"
         icon="mail"
         placeholder="model@example.com"
@@ -262,11 +267,12 @@ function chooseMode(next: Mode) {
       />
       <UiInput
         v-model="inviteName"
-        label="Name (optional)"
+        :label="$t('common.name')"
         icon="person_add"
         placeholder="Casey Rivera"
         autocomplete="off"
       />
+      <UiLanguagePicker v-model="inviteLanguage" />
       <UiButton
         type="submit"
         variant="primary"
@@ -275,14 +281,14 @@ function chooseMode(next: Mode) {
         :loading="inviting"
         :disabled="!inviteEmail"
       >
-        Send invitation email
+        {{ $t('members.sendEmail') }}
       </UiButton>
-      <p class="hint">They'll receive a sign-up link by email.</p>
+      <p class="hint">{{ $t('members.linkHint') }}</p>
     </form>
 
     <!-- Skip -->
     <div v-else class="pane">
-      <p class="hint">No member will be added. You can always add one later from the collection page.</p>
+      <p class="hint">{{ $t('members.skipHint') }}</p>
     </div>
   </div>
 </template>

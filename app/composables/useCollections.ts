@@ -1,8 +1,12 @@
+import type { Language } from '~/types'
+
 export interface NewCollectionMember {
   userId?: string
   invitationId?: string
   email?: string
   name: string
+  /** Language of the invitation email. */
+  language?: Language
   readyToShare: boolean
 }
 
@@ -24,13 +28,14 @@ export interface CreateCollectionResult {
 }
 
 export function useCollections() {
+  const { t } = useI18n()
   const { create, grantClient } = useLibraries()
   const { create: createInvitation, addLibrary: addInvitationLibrary } = useInvitations()
 
   async function createCollection(input: CreateCollectionInput): Promise<CreateCollectionResult> {
     const name = input.name.trim()
-    if (name.length < 2) throw new Error('Collection name must be at least 2 characters.')
-    if (name.length > 80) throw new Error('Collection name is too long (max 80 characters).')
+    if (name.length < 2) throw new Error(t('collection.nameShort'))
+    if (name.length > 80) throw new Error(t('collection.nameLong'))
 
     const lib = await create(name, { selectionLimit: input.selectionLimit })
 
@@ -44,6 +49,7 @@ export function useCollections() {
           if (m.email) return createInvitation({
             email: m.email,
             name: m.name,
+            language: m.language,
             libraryIds: [lib.id],
           })
           return Promise.resolve()
@@ -75,6 +81,7 @@ export function useCollections() {
       await createInvitation({
         email: member.email,
         name: member.name,
+        language: member.language,
         libraryIds: [libraryId],
       })
     }

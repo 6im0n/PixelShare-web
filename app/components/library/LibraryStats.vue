@@ -10,25 +10,25 @@ defineProps<{
   <div class="stats">
     <div class="counts">
       <div class="stat">
-        <span class="stat-label">Library</span>
+        <span class="stat-label">{{ $t('common.library') }}</span>
         <span class="stat-value">{{ total }}</span>
       </div>
       <div class="stat">
-        <span class="stat-label">Starred</span>
+        <span class="stat-label">{{ $t('photos.starred') }}</span>
         <span class="stat-value">
           {{ starred }}
           <span class="material-symbols-outlined filled-icon text-on-surface" style="font-size:12px">star</span>
         </span>
       </div>
       <div class="stat">
-        <span class="stat-label">Pending</span>
+        <span class="stat-label">{{ $t('common.pending') }}</span>
         <span class="stat-value">{{ pending }}</span>
       </div>
     </div>
 
     <span class="status-badge">
       <span class="status-dot" />
-      <span class="status-label-full">{{ starred }} Starred</span>
+      <span class="status-label-full">{{ $t('photos.starredN', starred) }}</span>
       <span class="status-label-short">{{ starred }}</span>
     </span>
   </div>

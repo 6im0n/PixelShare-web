@@ -1,6 +1,10 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'library' })
 
+const { t } = useI18n()
+const apiError = useApiError()
+const formatDate = useFormatDate()
+
 const { list } = useLibraries()
 const { isPhotographer } = useRole()
 
@@ -12,17 +16,17 @@ onMounted(async () => {
   try {
     libraries.value = await list()
   } catch (e: any) {
-    error.value = e?.data?.message ?? 'Failed to load'
+    error.value = apiError(e, 'libraries.failedToLoad')
   } finally {
     loading.value = false
   }
 })
 
-const heading = computed(() => isPhotographer.value ? 'Your libraries' : 'Shared with me')
+const heading = computed(() => isPhotographer.value ? t('libraries.yours') : t('libraries.sharedWithMe'))
 const subtitle = computed(() =>
   isPhotographer.value
-    ? 'All libraries you own.'
-    : 'Libraries the photographer has shared with you. Open one to start rating.',
+    ? t('libraries.owned')
+    : t('libraries.sharedSub'),
 )
 </script>
 
@@ -34,12 +38,12 @@ const subtitle = computed(() =>
 
   <div v-if="loading" class="empty-state">
     <UiMascot mood="curious" />
-    <p>Loading…</p>
+    <p>{{ $t('common.loading') }}</p>
   </div>
   <UiAlert v-else-if="error" variant="error">{{ error }}</UiAlert>
   <div v-else-if="!libraries.length" class="empty-state">
     <UiMascot mood="sleepy" />
-    <p>No libraries yet.</p>
+    <p>{{ $t('libraries.empty') }}</p>
   </div>
   <div v-else class="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
     <NuxtLink
@@ -49,8 +53,8 @@ const subtitle = computed(() =>
       class="lib-card"
     >
       <h2 class="lib-name">{{ lib.name }}</h2>
-      <p class="lib-meta">by {{ lib.photographerName ?? 'Photographer' }}</p>
-      <p class="lib-date">{{ lib.shootDate ? new Date(lib.shootDate).toLocaleDateString() : '—' }}</p>
+      <p class="lib-meta">{{ $t('libraries.byName', { name: lib.photographerName ?? $t('common.photographer') }) }}</p>
+      <p class="lib-date">{{ lib.shootDate ? formatDate(lib.shootDate) : '—' }}</p>
     </NuxtLink>
   </div>
 </template>

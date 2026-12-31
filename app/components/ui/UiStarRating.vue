@@ -67,7 +67,7 @@ function starColor(value: number): string {
       :key="n"
       type="button"
       class="star-btn"
-      :aria-label="`Rate ${n} star${n > 1 ? 's' : ''}`"
+      :aria-label="$t('photos.rateN', n)"
       :tabindex="readonly ? -1 : 0"
       @click="handleClick(n)"
       @mouseenter="handleHover(n)"

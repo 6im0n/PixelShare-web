@@ -1,6 +1,8 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'auth', auth: false, middleware: ['guest'] })
 
+const apiError = useApiError()
+
 const api = useApi()
 
 const email   = ref('')
@@ -16,12 +18,7 @@ async function handleSubmit() {
     await api.post('/auth/forgot-password', { email: email.value })
     sent.value = true
   } catch (e: any) {
-    const status = e?.status ?? e?.response?.status
-    if (status === 429) {
-      error.value = e?.data?.message ?? 'Please wait 10 minutes before requesting another reset email.'
-    } else {
-      error.value = e?.data?.message ?? 'Something went wrong. Please try again.'
-    }
+    error.value = apiError(e, 'common.somethingWrong')
   } finally {
     loading.value = false
   }
@@ -31,17 +28,19 @@ async function handleSubmit() {
 <template>
   <UiCard>
     <div class="card-header">
-      <h1 class="card-title">Reset your password</h1>
-      <p class="card-subtitle">Enter your email and we'll send you a reset link.</p>
+      <h1 class="card-title">{{ $t('auth.resetTitle') }}</h1>
+      <p class="card-subtitle">{{ $t('auth.resetSub') }}</p>
     </div>
 
     <template v-if="sent">
       <div class="sent-body">
         <span class="material-symbols-outlined sent-icon">mark_email_read</span>
         <p class="sent-text">
-          If an account exists for <strong>{{ email }}</strong>, a password reset link has been sent. Check your inbox.
+          <i18n-t keypath="auth.resetSent" scope="global">
+            <template #email><strong>{{ email }}</strong></template>
+          </i18n-t>
         </p>
-        <NuxtLink to="/login" class="auth-link">Back to sign in</NuxtLink>
+        <NuxtLink to="/login" class="auth-link">{{ $t('auth.backToSignIn') }}</NuxtLink>
       </div>
     </template>
 
@@ -54,7 +53,7 @@ async function handleSubmit() {
         <UiInput
           id="email"
           v-model="email"
-          label="Email"
+          :label="$t('common.email')"
           type="email"
           icon="mail"
           placeholder="you@example.com"
@@ -71,13 +70,13 @@ async function handleSubmit() {
           :disabled="!email"
           class="mt-1"
         >
-          {{ loading ? 'Sending…' : 'Send reset link' }}
+          {{ loading ? $t('auth.sending') : $t('auth.sendReset') }}
         </UiButton>
       </form>
 
       <p class="card-footer">
-        Remembered it?
-        <NuxtLink to="/login" class="auth-link">Sign in</NuxtLink>
+        {{ $t('auth.remembered') }}
+        <NuxtLink to="/login" class="auth-link">{{ $t('auth.signIn') }}</NuxtLink>
       </p>
     </template>
   </UiCard>

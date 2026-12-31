@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { LibraryPhoto } from '~/composables/useLibraryPhotos'
 
+const { t } = useI18n()
+
 const props = defineProps<{
   photo: LibraryPhoto
 }>()
@@ -17,7 +19,7 @@ const { isPhotographer } = useRole()
 
 function handleDelete(e: Event) {
   e.stopPropagation()
-  if (!confirm(`Delete "${props.photo.filename}"? This removes the file from storage.`)) return
+  if (!confirm(t('photos.confirmDelete', { name: props.photo.filename }))) return
   emit('delete', props.photo.id)
 }
 
@@ -36,7 +38,7 @@ const topStars = computed(() => props.photo.myStars)
 const topBadgeStars = computed(() =>
   isPhotographer.value ? props.photo.modelStars : props.photo.photographerStars,
 )
-const topBadgeLabel = computed(() => (isPhotographer.value ? 'Model' : 'Photographer'))
+const topBadgeLabel = computed(() => (isPhotographer.value ? t('common.model') : t('common.photographer')))
 
 function handleSetStars(stars: number) {
   emit('setStars', props.photo.id, stars)
@@ -71,7 +73,7 @@ function handleSetStars(stars: number) {
       <Transition name="fade">
         <div v-if="isUnread" class="new-badge">
           <span class="material-symbols-outlined" style="font-size:10px">fiber_new</span>
-          New
+          {{ $t('common.new') }}
         </div>
       </Transition>
 
@@ -102,7 +104,7 @@ function handleSetStars(stars: number) {
         v-if="isPhotographer"
         type="button"
         class="photo-del-btn"
-        aria-label="Delete photo"
+        :aria-label="$t('photos.delete')"
         @click="handleDelete"
       >
         <span class="material-symbols-outlined" style="font-size:16px">delete</span>

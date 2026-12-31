@@ -2,6 +2,8 @@
 
 export type UserRole = 'admin' | 'photographer' | 'model'
 
+export type Language = 'en' | 'fr'
+
 export interface User {
   id: string
   email: string

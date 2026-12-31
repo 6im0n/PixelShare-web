@@ -2,6 +2,9 @@
 import type { Library } from '~/types'
 import type { SubmissionStatus } from '~/composables/useSharedLibraries'
 
+const { t } = useI18n()
+const formatDate = useFormatDate()
+
 const props = defineProps<{
   libraries: Library[]
   showSubmissionStatus: boolean
@@ -11,10 +14,10 @@ const props = defineProps<{
 function fmtUpdated(iso: string) {
   const date = new Date(iso)
   const diffDays = Math.round((Date.now() - date.getTime()) / 86_400_000)
-  if (diffDays <= 0)  return 'Today'
-  if (diffDays === 1) return 'Yesterday'
-  if (diffDays < 7)   return `${diffDays} days ago`
-  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+  if (diffDays <= 0)  return t('libraries.today')
+  if (diffDays === 1) return t('libraries.yesterday')
+  if (diffDays < 7)   return t('libraries.daysAgo', { n: diffDays })
+  return formatDate(iso, { day: 'numeric', month: 'short', year: 'numeric' })
 }
 </script>
 
@@ -51,7 +54,7 @@ function fmtUpdated(iso: string) {
         <p class="meta">
           <span class="meta-item">
             <span class="material-symbols-outlined meta-icon">image</span>
-            {{ library.photoCount }} photos
+            {{ $t('libraries.photoCount', library.photoCount) }}
           </span>
           <span class="meta-dot">·</span>
           <span class="meta-item">{{ fmtUpdated(library.updatedAt) }}</span>
@@ -62,7 +65,7 @@ function fmtUpdated(iso: string) {
 
   <div v-else class="empty">
     <span class="material-symbols-outlined empty-icon">folder_off</span>
-    <p class="empty-title">No shared libraries yet</p>
+    <p class="empty-title">{{ $t('libraries.noShared') }}</p>
   </div>
 </template>
 

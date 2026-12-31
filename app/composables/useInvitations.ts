@@ -1,3 +1,5 @@
+import type { Language } from '~/types'
+
 export type InvitationStatus = 'pending' | 'consumed' | 'revoked' | 'expired'
 
 export type InvitationRole = 'photographer' | 'client'
@@ -35,21 +37,24 @@ export interface CreateInvitationInput {
   email: string
   name: string
   role?: InvitationRole
+  language?: Language
   libraryIds?: string[]
 }
 
 export function useInvitations() {
   const api = useApi()
+  const { t } = useI18n()
 
   async function create(input: CreateInvitationInput): Promise<Invitation | GrantedAccess> {
     const email = input.email.trim().toLowerCase()
     const name = input.name.trim()
-    if (!email) throw new Error('Email is required.')
-    if (name.length < 2) throw new Error('Name must be at least 2 characters.')
+    if (!email) throw new Error(t('members.needEmail'))
+    if (name.length < 2) throw new Error(t('account.nameShort'))
     return api.post<Invitation | GrantedAccess>('/invitations', {
       email,
       name,
       role: input.role,
+      language: input.language,
       libraryIds: input.libraryIds,
     })
   }

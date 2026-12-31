@@ -1,6 +1,8 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'auth', auth: false, middleware: ['guest'] })
 
+const apiError = useApiError()
+
 const { signIn } = useAuth()
 const authStore = useAuthStore()
 const route = useRoute()
@@ -19,7 +21,7 @@ async function handleLogin() {
     const redirect = (route.query.redirect as string | undefined) ?? '/'
     await navigateTo(redirect)
   } catch (e: any) {
-    error.value = e?.data?.message ?? 'Invalid email or password. Please try again.'
+    error.value = apiError(e, 'auth.badLogin')
   } finally {
     loading.value = false
   }
@@ -35,8 +37,8 @@ function handleGoogle() {
     <!-- Header -->
     <div class="card-header">
       <UiMascot mood="happy" :size="84" class="-ml-1 -my-2" />
-      <h1 class="card-title">Welcome back</h1>
-      <p class="card-subtitle">Sign in to your PixelShare account</p>
+      <h1 class="card-title">{{ $t('auth.welcome') }}</h1>
+      <p class="card-subtitle">{{ $t('auth.signInSub') }}</p>
     </div>
 
     <!-- Google button -->
@@ -49,11 +51,11 @@ function handleGoogle() {
           <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
         </svg>
       </template>
-      Continue with Google
+      {{ $t('auth.google') }}
     </UiButton>
 
     <!-- Divider -->
-    <UiDivider label="or" />
+    <UiDivider :label="$t('common.or')" />
 
     <!-- Form -->
     <form class="form" @submit.prevent="handleLogin">
@@ -66,7 +68,7 @@ function handleGoogle() {
       <UiInput
         id="email"
         v-model="email"
-        label="Email"
+        :label="$t('common.email')"
         type="email"
         icon="mail"
         placeholder="you@example.com"
@@ -78,7 +80,7 @@ function handleGoogle() {
       <UiInput
         id="password"
         v-model="password"
-        label="Password"
+        :label="$t('common.password')"
         type="password"
         icon="lock"
         placeholder="••••••••"
@@ -86,7 +88,7 @@ function handleGoogle() {
         required
       >
         <template #labelRight>
-          <NuxtLink to="/forgot-password" class="forgot-link">Forgot password?</NuxtLink>
+          <NuxtLink to="/forgot-password" class="forgot-link">{{ $t('auth.forgot') }}</NuxtLink>
         </template>
       </UiInput>
 
@@ -100,14 +102,14 @@ function handleGoogle() {
         :disabled="!email || !password"
         class="mt-1"
       >
-        {{ loading ? 'Signing in…' : 'Sign in' }}
+        {{ loading ? $t('auth.signingIn') : $t('auth.signIn') }}
       </UiButton>
     </form>
 
     <!-- Footer link -->
     <p class="card-footer">
-      Don't have an account?
-      <NuxtLink to="/register" class="auth-link">Create one</NuxtLink>
+      {{ $t('auth.noAccount') }}
+      <NuxtLink to="/register" class="auth-link">{{ $t('auth.createOne') }}</NuxtLink>
     </p>
   </UiCard>
 </template>

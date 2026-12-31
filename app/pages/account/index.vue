@@ -1,6 +1,9 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'library' })
 
+const { t } = useI18n()
+const apiError = useApiError()
+
 const { updateName, updateEmail, updatePassword } = useAccount()
 
 const { data, signOut } = useAuth()
@@ -37,9 +40,9 @@ async function saveName() {
   nameLoading.value = true
   try {
     await updateName(name.value)
-    nameFeedback.value = { variant: 'success', message: 'Name updated.' }
+    nameFeedback.value = { variant: 'success', message: t('account.nameUpdated') }
   } catch (err) {
-    nameFeedback.value = { variant: 'error', message: (err as Error).message }
+    nameFeedback.value = { variant: 'error', message: apiError(err, 'common.somethingWrong') }
   } finally {
     nameLoading.value = false
   }
@@ -52,10 +55,10 @@ async function saveEmail() {
     await updateEmail(email.value)
     emailFeedback.value = {
       variant: 'success',
-      message: 'Check your inbox to confirm your new address.',
+      message: t('account.checkInbox'),
     }
   } catch (err) {
-    emailFeedback.value = { variant: 'error', message: (err as Error).message }
+    emailFeedback.value = { variant: 'error', message: apiError(err, 'common.somethingWrong') }
   } finally {
     emailLoading.value = false
   }
@@ -70,12 +73,12 @@ async function savePassword() {
       next:    newPass.value,
       confirm: confirmPass.value,
     })
-    passFeedback.value = { variant: 'success', message: 'Password updated.' }
+    passFeedback.value = { variant: 'success', message: t('account.passwordUpdated') }
     currentPass.value = ''
     newPass.value     = ''
     confirmPass.value = ''
   } catch (err) {
-    passFeedback.value = { variant: 'error', message: (err as Error).message }
+    passFeedback.value = { variant: 'error', message: apiError(err, 'common.somethingWrong') }
   } finally {
     passLoading.value = false
   }
@@ -90,8 +93,8 @@ async function savePassword() {
       </button>
       <div class="avatar-large tex-avatar" aria-hidden="true"><b>{{ initials || '·' }}</b></div>
       <div class="page-titles">
-        <h1 class="page-title">Account</h1>
-        <p class="page-sub">Manage your profile, sign-in email, and password.</p>
+        <h1 class="page-title">{{ $t('account.title') }}</h1>
+        <p class="page-sub">{{ $t('account.sub') }}</p>
       </div>
     </header>
 
@@ -99,8 +102,8 @@ async function savePassword() {
       <!-- Profile ──────────────────────────────────────────────────── -->
       <UiCard max-width="full" padding="p-6 sm:p-8">
         <div class="section-head">
-          <h2 class="section-title">Profile</h2>
-          <p class="section-sub">The name shown to photographers and models you collaborate with.</p>
+          <h2 class="section-title">{{ $t('account.profile') }}</h2>
+          <p class="section-sub">{{ $t('account.profileSub') }}</p>
         </div>
 
         <UiDivider />
@@ -115,9 +118,9 @@ async function savePassword() {
           <UiInput
             id="account-name"
             v-model="name"
-            label="Display name"
+            :label="$t('account.displayName')"
             icon="person"
-            placeholder="Your full name"
+            :placeholder="$t('common.fullNamePlaceholder')"
             autocomplete="name"
             required
           />
@@ -129,7 +132,7 @@ async function savePassword() {
               :loading="nameLoading"
               :disabled="!nameDirty || !name.trim()"
             >
-              {{ nameLoading ? 'Saving…' : 'Save changes' }}
+              {{ nameLoading ? $t('common.saving') : $t('account.saveChanges') }}
             </UiButton>
           </div>
         </form>
@@ -138,10 +141,9 @@ async function savePassword() {
       <!-- Email ────────────────────────────────────────────────────── -->
       <UiCard max-width="full" padding="p-6 sm:p-8">
         <div class="section-head">
-          <h2 class="section-title">Email</h2>
+          <h2 class="section-title">{{ $t('common.email') }}</h2>
           <p class="section-sub">
-            Used to sign in and receive notifications. A confirmation link may be sent
-            to your new address before the change takes effect.
+            {{ $t('account.emailSub') }}
           </p>
         </div>
 
@@ -157,7 +159,7 @@ async function savePassword() {
           <UiInput
             id="account-email"
             v-model="email"
-            label="Email address"
+            :label="$t('common.emailAddress')"
             type="email"
             icon="mail"
             placeholder="you@example.com"
@@ -172,7 +174,7 @@ async function savePassword() {
               :loading="emailLoading"
               :disabled="!emailDirty || !email.trim()"
             >
-              {{ emailLoading ? 'Saving…' : 'Update email' }}
+              {{ emailLoading ? $t('common.saving') : $t('account.updateEmail') }}
             </UiButton>
           </div>
         </form>
@@ -181,8 +183,8 @@ async function savePassword() {
       <!-- Password ─────────────────────────────────────────────────── -->
       <UiCard max-width="full" padding="p-6 sm:p-8">
         <div class="section-head">
-          <h2 class="section-title">Password</h2>
-          <p class="section-sub">Use at least 8 characters. You'll stay signed in on this device.</p>
+          <h2 class="section-title">{{ $t('common.password') }}</h2>
+          <p class="section-sub">{{ $t('account.passwordSub') }}</p>
         </div>
 
         <UiDivider />
@@ -197,7 +199,7 @@ async function savePassword() {
           <UiInput
             id="account-current-pass"
             v-model="currentPass"
-            label="Current password"
+            :label="$t('account.currentPassword')"
             type="password"
             icon="lock"
             placeholder="••••••••"
@@ -209,10 +211,10 @@ async function savePassword() {
             <UiInput
               id="account-new-pass"
               v-model="newPass"
-              label="New password"
+              :label="$t('auth.newPassword')"
               type="password"
               icon="key"
-              placeholder="At least 8 characters"
+              :placeholder="$t('common.min8')"
               autocomplete="new-password"
               minlength="8"
               required
@@ -220,10 +222,10 @@ async function savePassword() {
             <UiInput
               id="account-confirm-pass"
               v-model="confirmPass"
-              label="Confirm new password"
+              :label="$t('account.confirmNew')"
               type="password"
               icon="key"
-              placeholder="Repeat new password"
+              :placeholder="$t('account.repeatNew')"
               autocomplete="new-password"
               minlength="8"
               required
@@ -237,17 +239,31 @@ async function savePassword() {
               :loading="passLoading"
               :disabled="!passReady"
             >
-              {{ passLoading ? 'Updating…' : 'Update password' }}
+              {{ passLoading ? $t('account.updating') : $t('account.updatePassword') }}
             </UiButton>
           </div>
         </form>
       </UiCard>
 
+      <!-- Language ────────────────────────────────────────────────── -->
+      <UiCard max-width="full" padding="p-6 sm:p-8">
+        <div class="section-head">
+          <h2 class="section-title">{{ $t('common.language') }}</h2>
+          <p class="section-sub">{{ $t('common.languageHint') }}</p>
+        </div>
+
+        <UiDivider />
+
+        <div class="form-actions">
+          <UiLocaleSwitch />
+        </div>
+      </UiCard>
+
       <!-- Session ─────────────────────────────────────────────────── -->
       <UiCard max-width="full" padding="p-6 sm:p-8">
         <div class="section-head">
-          <h2 class="section-title">Session</h2>
-          <p class="section-sub">Sign out of your account on this device.</p>
+          <h2 class="section-title">{{ $t('account.session') }}</h2>
+          <p class="section-sub">{{ $t('account.sessionSub') }}</p>
         </div>
 
         <UiDivider />
@@ -258,7 +274,7 @@ async function savePassword() {
             icon="logout"
             @click="signOut({ callbackUrl: '/login' })"
           >
-            Sign out
+            {{ $t('account.signOut') }}
           </UiButton>
         </div>
       </UiCard>

@@ -1,8 +1,13 @@
 <script setup lang="ts">
 import AddMemberControls, { type PickedMember, type InvitedMember } from '~/components/collection/AddMemberControls.vue'
+import type { ApiLibrary } from '~/composables/useLibraries'
 import BulkUpload from "~/components/photo/BulkUpload.vue";
 
 definePageMeta({ layout: 'library' })
+
+const { t } = useI18n()
+const apiError = useApiError()
+const formatDate = useFormatDate()
 
 const route = useRoute()
 const libraryId = route.params.id as string
@@ -36,7 +41,7 @@ const filteredPhotos = computed(() => {
 
 const clearingStars = ref(false)
 async function handleClearMyStars() {
-  if (!confirm('Clear all your stars in this library? History kept.')) return
+  if (!confirm(t('photos.confirmClear'))) return
   clearingStars.value = true
   try {
     await clearMyStars()
@@ -69,26 +74,39 @@ function navigateLightbox(dir: 1 | -1) {
 
 async function handleSetStars(id: string, stars: number) {
   markViewed(id) // starring also counts as viewed
-  selectionError.value = await setStars(id, stars)
+  const error = await setStars(id, stars)
+  selectionFeedback.value = error ? { kind: 'error', text: error } : null
 }
 
-const selectionError = ref<string | null>(null)
+const selectionFeedback = ref<{ kind: 'success' | 'error', text: string } | null>(null)
 const selectionSent = ref(false)
+const submittingSelection = ref(false)
 let sentTimer: ReturnType<typeof setTimeout> | undefined
 onBeforeUnmount(() => clearTimeout(sentTimer))
 
 async function handleSubmitSelection() {
-  selectionError.value = null
+  if (submittingSelection.value) return
+  selectionFeedback.value = null
   selectionSent.value = false
   clearTimeout(sentTimer)
+  if (starredPhotos.value.length === 0) {
+    selectionFeedback.value = { kind: 'error', text: t('photos.nothingSelected') }
+    return
+  }
+  submittingSelection.value = true
   try {
     await submitSelection()
     selectionSent.value = true
     sentTimer = setTimeout(() => { selectionSent.value = false }, 6000)
   } catch (e: any) {
-    selectionError.value = e?.data?.message ?? 'Could not submit your selection.'
+    selectionFeedback.value = { kind: 'error', text: apiError(e, 'photos.submitFailed') }
+  } finally {
+    submittingSelection.value = false
   }
 }
+
+const { trigger: submitTrigger } = useSubmitTrigger()
+watch(submitTrigger, handleSubmitSelection)
 
 const deleteError = ref<string | null>(null)
 async function handleDeletePhoto(id: string) {
@@ -96,7 +114,7 @@ async function handleDeletePhoto(id: string) {
     await deletePhoto(id)
     if (lightboxPhotoId.value === id) lightboxPhotoId.value = null
   } catch (err: any) {
-    deleteError.value = err?.data?.message ?? err?.message ?? 'Delete failed'
+    deleteError.value = apiError(err, 'common.deleteFailed')
   }
 }
 
@@ -185,18 +203,18 @@ const memberInvitationIds = computed(() =>
 )
 
 async function handleRevokePending(invitationId: string, name: string) {
-  if (!confirm(`Revoke invitation for ${name}? They won't be able to register with that code.`)) return
+  if (!confirm(t('members.confirmRevoke', { name }))) return
   try {
     await revokeInvitation(invitationId)
     members.value = members.value.filter(m => m.kind === 'registered' || m.invitationId !== invitationId)
-    addMemberFeedback.value = { kind: 'success', text: `Invitation for ${name} revoked.` }
+    addMemberFeedback.value = { kind: 'success', text: t('members.revoked', { name }) }
   } catch (err: unknown) {
-    addMemberFeedback.value = { kind: 'error', text: err instanceof Error ? err.message : 'Could not revoke.' }
+    addMemberFeedback.value = { kind: 'error', text: apiError(err, 'members.revokeFailed') }
   }
 }
 
 async function handleRemoveMember(id: string, name: string) {
-  if (!confirm(`Remove ${name} from this collection? Their stars on these photos will be cleared.`)) return
+  if (!confirm(t('members.confirmRemove', { name }))) return
   try {
     const res = await revokeClient(libraryId, id)
     members.value = members.value.filter(m => m.kind === 'pending' || m.id !== id)
@@ -205,32 +223,36 @@ async function handleRemoveMember(id: string, name: string) {
     addMemberFeedback.value = {
       kind: 'success',
       text: cleared > 0
-        ? `${name} removed. ${cleared} star${cleared !== 1 ? 's' : ''} cleared.`
-        : `${name} removed.`,
+        ? t('members.removedStars', { name, n: cleared }, cleared)
+        : t('members.removed', { name }),
     }
   } catch (err: unknown) {
-    addMemberFeedback.value = { kind: 'error', text: err instanceof Error ? err.message : 'Could not remove member.' }
+    addMemberFeedback.value = { kind: 'error', text: apiError(err, 'members.removeFailed') }
   }
 }
 const selectionLimit = ref<number | null>(null)
-const library = ref<{ name: string; description: string }>({
-  name: 'Loading…',
-  description: '',
+const loadedLibrary = ref<ApiLibrary | null>(null)
+const libraryFailed = ref(false)
+const library = computed(() => {
+  if (libraryFailed.value) return { name: t('common.library'), description: t('photos.notFound') }
+  const lib = loadedLibrary.value
+  if (!lib) return { name: t('common.loading'), description: '' }
+  return {
+    name: lib.name,
+    description: lib.shootDate
+      ? t('photos.session', { date: formatDate(lib.shootDate) })
+      : t('photos.rate'),
+  }
 })
 if (import.meta.client) {
   loadMembers()
   getLibrary(libraryId)
     .then((lib) => {
       selectionLimit.value = lib.selectionLimit
-      library.value = {
-        name: lib.name,
-        description: lib.shootDate
-          ? `Shooting session — ${new Date(lib.shootDate).toLocaleDateString()}`
-          : 'Rate your favourite shots.',
-      }
+      loadedLibrary.value = lib
     })
     .catch(() => {
-      library.value = { name: 'Library', description: 'Not accessible or not found.' }
+      libraryFailed.value = true
     })
 }
 
@@ -249,7 +271,7 @@ function openLimitModal() {
 async function saveLimit() {
   const limit = parseSelectionLimit(limitInput.value)
   if (limit === undefined) {
-    limitError.value = SELECTION_LIMIT_ERROR
+    limitError.value = t('limit.invalid')
     return
   }
   savingLimit.value = true
@@ -258,7 +280,7 @@ async function saveLimit() {
     selectionLimit.value = lib.selectionLimit
     showLimitModal.value = false
   } catch (e: any) {
-    limitError.value = e?.data?.message ?? 'Could not save the limit.'
+    limitError.value = apiError(e, 'limit.saveFailed')
   } finally {
     savingLimit.value = false
   }
@@ -278,12 +300,11 @@ async function handlePickMember(payload: PickedMember) {
       name: payload.name,
       readyToShare: false,
     })
-    const verb = payload.invitationId ? 'invitation re-linked' : 'added to the collection'
-    addMemberFeedback.value = { kind: 'success', text: `${payload.name} ${verb}.` }
+    addMemberFeedback.value = { kind: 'success', text: t(payload.invitationId ? 'members.relinked' : 'members.added', { name: payload.name }) }
     showAddMember.value = false
     await loadMembers()
   } catch (err: any) {
-    addMemberFeedback.value = { kind: 'error', text: err?.data?.message ?? (err instanceof Error ? err.message : 'Could not add member.') }
+    addMemberFeedback.value = { kind: 'error', text: apiError(err, 'members.addFailed') }
   }
 }
 
@@ -292,8 +313,8 @@ async function handleInviteMember(payload: InvitedMember) {
   addMemberFeedback.value = {
     kind: 'success',
     text: payload.alreadyRegistered
-      ? `${payload.email} already has an account and now has access.`
-      : `Invitation email sent to ${payload.email}.`,
+      ? t('members.alreadyRegistered', { email: payload.email })
+      : t('members.emailSent', { email: payload.email }),
   }
   showAddMember.value = false
   await loadMembers()
@@ -322,9 +343,9 @@ async function handleInviteMember(payload: InvitedMember) {
       <div class="modal-card">
         <header class="modal-head">
           <div>
-            <h2 class="modal-title">Duplicate photos</h2>
+            <h2 class="modal-title">{{ $t('photos.dupTitle') }}</h2>
             <p class="modal-sub">
-              {{ duplicateQueue.length }} file{{ duplicateQueue.length !== 1 ? 's' : '' }} already exist in this library.
+              {{ $t('photos.dupSub', duplicateQueue.length) }}
             </p>
           </div>
         </header>
@@ -336,10 +357,10 @@ async function handleInviteMember(payload: InvitedMember) {
         </ul>
         <div class="confirm-actions">
           <UiButton variant="ghost" size="md" @click="confirmDuplicates(false)">
-            Skip duplicates
+            {{ $t('photos.dupSkip') }}
           </UiButton>
           <UiButton variant="primary" size="md" icon="upload" @click="confirmDuplicates(true)">
-            Replace all
+            {{ $t('photos.dupReplace') }}
           </UiButton>
         </div>
       </div>
@@ -350,15 +371,15 @@ async function handleInviteMember(payload: InvitedMember) {
   <section v-if="showUploadPanel" class="upload-panel">
     <header class="upload-panel-head">
       <div>
-        <h2 class="upload-panel-title">Upload photos</h2>
-        <p class="upload-panel-sub">Queued in parallel · server-side processing.</p>
+        <h2 class="upload-panel-title">{{ $t('photos.uploadTitle') }}</h2>
+        <p class="upload-panel-sub">{{ $t('photos.uploadSub') }}</p>
       </div>
       <UiButton
         variant="ghost"
         size="sm"
         icon="close"
         icon-only
-        aria-label="Close upload panel"
+        :aria-label="$t('photos.closeUpload')"
         @click="showUploadPanel = false"
       />
     </header>
@@ -376,7 +397,7 @@ async function handleInviteMember(payload: InvitedMember) {
       <h1 class="page-title">{{ library.name }}</h1>
       <p class="page-desc">{{ library.description }}</p>
       <p v-if="!isPhotographer && selectionLimit" class="page-desc">
-        You can select up to {{ selectionLimit }} photo{{ selectionLimit !== 1 ? 's' : '' }}.
+        {{ $t('limit.upTo', selectionLimit) }}
       </p>
     </div>
 
@@ -390,7 +411,7 @@ async function handleInviteMember(payload: InvitedMember) {
         :loading="clearingStars"
         @click="handleClearMyStars"
       >
-        Clear my stars
+        {{ $t('photos.clearMine') }}
       </UiButton>
 
       <UiButton
@@ -401,7 +422,7 @@ async function handleInviteMember(payload: InvitedMember) {
         class="add-model-btn"
         @click="openLimitModal"
       >
-        {{ selectionLimit ? `Limit: ${selectionLimit}` : 'Set selection limit' }}
+        {{ selectionLimit ? $t('limit.current', { n: selectionLimit }) : $t('limit.set') }}
       </UiButton>
 
       <UiButton
@@ -412,13 +433,13 @@ async function handleInviteMember(payload: InvitedMember) {
         class="add-model-btn"
         @click="showAddMember = true"
       >
-        Add a model
+        {{ $t('collection.addModel') }}
       </UiButton>
 
-      <div v-if="isPhotographer" class="members-field" aria-label="Models in this collection">
+      <div v-if="isPhotographer" class="members-field" :aria-label="$t('members.inCollection')">
         <span class="members-label">
           <span class="material-symbols-outlined" style="font-size:14px">groups</span>
-          Models
+          {{ $t('common.models') }}
         </span>
         <ul v-if="members.length > 0" class="members-list">
           <li
@@ -426,7 +447,7 @@ async function handleInviteMember(payload: InvitedMember) {
             :key="m.kind === 'registered' ? m.id : m.invitationId"
             class="member-chip"
             :class="m.kind === 'pending' ? 'member-chip--pending' : 'member-chip--registered'"
-            :title="m.kind === 'pending' ? `${m.email} — invitation pending` : m.email"
+            :title="m.kind === 'pending' ? $t('members.pendingTitle', { email: m.email }) : m.email"
           >
             <span
               v-if="m.kind === 'pending'"
@@ -439,7 +460,7 @@ async function handleInviteMember(payload: InvitedMember) {
               v-if="m.kind === 'registered'"
               type="button"
               class="member-remove"
-              :aria-label="`Remove ${m.name || m.email}`"
+              :aria-label="$t('members.removeNamed', { name: m.name || m.email })"
               @click="handleRemoveMember(m.id, m.name || m.email)"
             >
               <span class="material-symbols-outlined" style="font-size:13px">close</span>
@@ -448,14 +469,14 @@ async function handleInviteMember(payload: InvitedMember) {
               v-else
               type="button"
               class="member-remove"
-              :aria-label="`Revoke invitation for ${m.name || m.email}`"
+              :aria-label="$t('members.revokeNamed', { name: m.name || m.email })"
               @click="handleRevokePending(m.invitationId, m.name || m.email)"
             >
               <span class="material-symbols-outlined" style="font-size:13px">close</span>
             </button>
           </li>
         </ul>
-        <span v-else class="members-empty">None yet</span>
+        <span v-else class="members-empty">{{ $t('common.none') }}</span>
       </div>
 
       <LibraryStats
@@ -470,17 +491,17 @@ async function handleInviteMember(payload: InvitedMember) {
   <Transition name="lightbox">
     <div v-if="addMemberFeedback" class="member-toast">
       <UiAlert :variant="addMemberFeedback.kind">{{ addMemberFeedback.text }}</UiAlert>
-      <button class="toast-close" aria-label="Dismiss" @click="addMemberFeedback = null">
+      <button class="toast-close" :aria-label="$t('common.dismiss')" @click="addMemberFeedback = null">
         <span class="material-symbols-outlined" style="font-size:16px">close</span>
       </button>
     </div>
   </Transition>
 
-  <!-- Rating / submit error: fixed so it stays visible while scrolling or in the lightbox -->
+  <!-- Rating / submit feedback: fixed so it stays visible while scrolling or in the lightbox -->
   <Transition name="lightbox">
-    <div v-if="selectionError" class="selection-toast" role="alert">
-      <UiAlert variant="error">{{ selectionError }}</UiAlert>
-      <button class="toast-close" aria-label="Dismiss" @click="selectionError = null">
+    <div v-if="selectionFeedback" class="selection-toast" role="alert">
+      <UiAlert :variant="selectionFeedback.kind">{{ selectionFeedback.text }}</UiAlert>
+      <button class="toast-close" :aria-label="$t('common.dismiss')" @click="selectionFeedback = null">
         <span class="material-symbols-outlined" style="font-size:16px">close</span>
       </button>
     </div>
@@ -489,8 +510,8 @@ async function handleInviteMember(payload: InvitedMember) {
   <Transition name="lightbox">
     <div v-if="selectionSent" class="selection-toast selection-toast--sent" role="status">
       <UiMascot mood="starstruck" :size="72" />
-      <p>Selection sent!</p>
-      <button class="toast-close" aria-label="Dismiss" @click="selectionSent = false">
+      <p>{{ $t('photos.submitSent') }}</p>
+      <button class="toast-close" :aria-label="$t('common.dismiss')" @click="selectionSent = false">
         <span class="material-symbols-outlined" style="font-size:16px">close</span>
       </button>
     </div>
@@ -507,22 +528,22 @@ async function handleInviteMember(payload: InvitedMember) {
     >
       <form class="modal-card" @submit.prevent="saveLimit">
         <div>
-          <h2 class="modal-title">Selection limit</h2>
-          <p class="modal-sub">Maximum number of photos each model can star. Leave empty for no limit.</p>
+          <h2 class="modal-title">{{ $t('limit.title') }}</h2>
+          <p class="modal-sub">{{ $t('limit.modalSub') }}</p>
         </div>
         <UiInput
           id="selection-limit"
           v-model="limitInput"
-          label="Number of photos"
+          :label="$t('limit.count')"
           type="number"
-          placeholder="No limit"
+          :placeholder="$t('limit.none')"
           min="1"
           max="5000"
           :error="limitError"
         />
         <div class="confirm-actions">
-          <UiButton variant="ghost" size="md" type="button" @click="showLimitModal = false">Cancel</UiButton>
-          <UiButton variant="primary" size="md" type="submit" :loading="savingLimit">Save</UiButton>
+          <UiButton variant="ghost" size="md" type="button" @click="showLimitModal = false">{{ $t('common.cancel') }}</UiButton>
+          <UiButton variant="primary" size="md" type="submit" :loading="savingLimit">{{ $t('common.save') }}</UiButton>
         </div>
       </form>
     </div>
@@ -540,15 +561,15 @@ async function handleInviteMember(payload: InvitedMember) {
       <div class="modal-card">
         <header class="modal-head">
           <div>
-            <h2 class="modal-title">Add a model</h2>
-            <p class="modal-sub">Pick from your previous models or invite a new one.</p>
+            <h2 class="modal-title">{{ $t('collection.addModel') }}</h2>
+            <p class="modal-sub">{{ $t('members.modalSub') }}</p>
           </div>
           <UiButton
             variant="ghost"
             size="sm"
             icon="close"
             icon-only
-            aria-label="Close"
+            :aria-label="$t('common.close')"
             @click="showAddMember = false"
           />
         </header>
@@ -582,21 +603,21 @@ async function handleInviteMember(payload: InvitedMember) {
   />
   <div v-else-if="photosLoading" class="empty-state">
     <UiMascot mood="curious" />
-    <p class="empty-title">Loading…</p>
+    <p class="empty-title">{{ $t('common.loading') }}</p>
   </div>
   <div v-else-if="photosError" class="empty-state" role="alert">
     <UiMascot mood="oops" />
     <p class="empty-title">{{ photosError }}</p>
-    <button class="empty-clear" @click="fetchPhotos">Try again</button>
+    <button class="empty-clear" @click="fetchPhotos">{{ $t('common.retry') }}</button>
   </div>
   <div v-else-if="!photos.length" class="empty-state">
     <UiMascot mood="sleepy" />
-    <p class="empty-title">No photos here yet.</p>
+    <p class="empty-title">{{ $t('photos.empty') }}</p>
   </div>
   <div v-else class="empty-state">
     <UiMascot mood="curious" />
-    <p class="empty-title">No photos match this filter</p>
-    <button class="empty-clear" @click="clearFilters">Clear filters</button>
+    <p class="empty-title">{{ $t('photos.noMatch') }}</p>
+    <button class="empty-clear" @click="clearFilters">{{ $t('photos.clearFilters') }}</button>
   </div>
 
   <!-- Floating selection bar -->
